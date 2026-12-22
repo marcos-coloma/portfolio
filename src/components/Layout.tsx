@@ -1,6 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigationType } from 'react-router'
-import { ArrowUp, BriefcaseBusiness, CodeXml, Layers, Mail, Menu, UserRound, X } from 'lucide-react'
+import {
+  ArrowUp,
+  BriefcaseBusiness,
+  CodeXml,
+  Globe,
+  House,
+  Layers,
+  Mail,
+  Menu,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { visibleSections, featured } from '../app/sections'
 import { fullName } from '../content/profile'
@@ -15,17 +26,20 @@ const icons = {
   experience: BriefcaseBusiness,
 }
 
-function useActiveSection() {
+function Navigation() {
   const { pathname, hash } = useLocation()
   const [current, setCurrent] = useState('')
-  useEffect(() => {
+  const [showHeader, setShowHeader] = useState(false)
+  useLayoutEffect(() => {
     if (pathname !== '/') return
+    const hero = document.getElementById('inicio')
     const elements = visibleSections
       .map((section) => document.getElementById(section.id))
       .filter((el) => el !== null)
     let frame = 0
     function update() {
       frame = 0
+      setShowHeader(!hero || hero.getBoundingClientRect().bottom <= window.innerHeight * 0.25)
       const bottom =
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
       const selected = elements.find(
@@ -43,27 +57,64 @@ function useActiveSection() {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
+    const observer = new ResizeObserver(requestUpdate)
+    if (hero) observer.observe(hero)
     window.addEventListener('scroll', requestUpdate)
     window.addEventListener('resize', requestUpdate)
     return () => {
+      observer.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', requestUpdate)
       window.removeEventListener('resize', requestUpdate)
     }
   }, [pathname, hash])
-  if (pathname === '/') return current
-  return pathname === '/projects' ||
+  if (pathname === '/') {
+    return showHeader ? (
+      <Header active={current} contextual />
+    ) : (
+      <div className={'container ' + styles.floating}>
+        <LanguageSwitch />
+      </div>
+    )
+  }
+  const active =
+    pathname === '/projects' ||
     (/^\/projects\/[^/]+\/?$/.test(pathname) && findProject(pathname.split('/')[2]))
-    ? 'proyectos'
-    : ''
+      ? 'proyectos'
+      : ''
+  return <Header active={active} />
 }
 
-function Header() {
+function LanguageSwitch() {
   const { t, lang, switchLanguage } = useCopy()
+  return (
+    <button
+      className={styles.language}
+      type="button"
+      aria-label={
+        'ES/EN · ' +
+        t('language') +
+        (lang === 'es' ? ' · Switch to English' : ' · Cambiar a español')
+      }
+      onClick={switchLanguage}
+    >
+      <Globe size={16} aria-hidden="true" />
+      <span aria-hidden="true" className={lang === 'es' ? styles.selected : ''}>
+        ES
+      </span>
+      <span aria-hidden="true">/</span>
+      <span aria-hidden="true" className={lang === 'en' ? styles.selected : ''}>
+        EN
+      </span>
+    </button>
+  )
+}
+
+function Header({ active, contextual = false }: { active: string; contextual?: boolean }) {
+  const { t } = useCopy()
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
-  const active = useActiveSection()
   useEffect(() => {
     if (!open) return
     function dismiss(event: Event) {
@@ -85,31 +136,13 @@ function Header() {
     }
   }, [open])
   return (
-    <header className={styles.header} ref={header}>
+    <header className={styles.header} data-contextual={contextual} ref={header}>
       <div className={'container ' + styles.bar}>
-        <Link to="/#inicio" className={styles.brand} onClick={() => setOpen(false)}>
-          <img src="/favicon.svg" width="34" height="38" alt="" />
-          MC <span>Portfolio</span>
-          <small className="sr-only"> · {t('home')}</small>
+        <Link to="/#inicio" className={styles.homeLink} onClick={() => setOpen(false)}>
+          <House size={19} />
+          {t('home')}
         </Link>
-        <button
-          className={styles.language}
-          type="button"
-          aria-label={
-            'ES/EN · ' +
-            t('language') +
-            (lang === 'es' ? ' · Switch to English' : ' · Cambiar a español')
-          }
-          onClick={switchLanguage}
-        >
-          <span aria-hidden="true" className={lang === 'es' ? styles.selected : ''}>
-            ES
-          </span>
-          <span aria-hidden="true">/</span>
-          <span aria-hidden="true" className={lang === 'en' ? styles.selected : ''}>
-            EN
-          </span>
-        </button>
+        <LanguageSwitch />
         <button
           className={styles.menu}
           ref={trigger}
@@ -157,7 +190,7 @@ export function Layout() {
       <a href="#main" className={styles.skip}>
         {t('skip')}
       </a>
-      <Header />
+      <Navigation />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>

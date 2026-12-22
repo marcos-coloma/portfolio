@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, Database, Layers, RadioTower } from 'lucide-react'
 import { useCopy } from '../app/i18n'
@@ -26,8 +26,28 @@ export function Section({
   children: ReactNode
   action?: ReactNode
 }) {
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const element = section.current!
+    if (
+      !('IntersectionObserver' in window) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        element.dataset.entered = 'true'
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -32px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   return (
     <section
+      ref={section}
       id={id}
       tabIndex={-1}
       aria-labelledby={id + '-title'}

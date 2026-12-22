@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 740" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ebeeff" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#d3dcff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="node">
+      <circle r="17" fill="url(#halo)"/>
+      <circle r="2.5" fill="#f3f4ff" opacity=".9"/>
+    </g>
+    <g id="graph">
+      <path d="M-20 77 88 144 238 69 302 186 158 255 88 144 34 272 -20 228 M-20 310 34 272 158 255 238 69 M34 272 103 392 158 255 232 389 103 392 -22 475 M-30 540 55 615 103 392 194 526 55 615 218 690 194 526 232 389 341 472 218 690" stroke="#dadced" fill="none" stroke-opacity=".22"/>
+      <path d="M-20 228 88 144 302 186 232 389 34 272 55 615 M-22 475 194 526 158 255 341 472 103 392" stroke="#dadced" fill="none" stroke-opacity=".12"/>
+      <use xlink:href="#node" x="88" y="144"/>
+      <use xlink:href="#node" x="34" y="272"/>
+      <use xlink:href="#node" x="103" y="392"/>
+      <use xlink:href="#node" x="55" y="615"/>
+      <path d="M238 69h1 M302 186h1 M158 255h1 M194 526h1 M232 389h1 M218 690h1" stroke-linecap="round" stroke-width="4" stroke="#ecedfa"/>
+    </g>
+  </defs>
+  <use xlink:href="#graph"/>
+  <use xlink:href="#graph" transform="translate(1600 740) scale(-1 -1)"/>
+</svg>

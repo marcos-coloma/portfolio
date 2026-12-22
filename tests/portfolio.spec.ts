@@ -33,6 +33,28 @@ test('direct routes, headings, reloads and local assets', async ({ page }) => {
   }
   expect(issues).toEqual([])
 })
+test('the hero fills the first screen and navigation appears while scrolling to projects', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const header = page.locator('header')
+  const hero = page.locator('#inicio')
+  await page.evaluate(() => document.fonts.ready)
+  await expect(header).toBeHidden()
+  await expect(page.getByRole('button', { name: /ES\/EN/ })).toBeInViewport()
+  await expect(hero.locator('a,button')).toHaveCount(1)
+  await expect(hero.getByRole('link', { name: 'Continuar a Proyectos' })).toBeInViewport()
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 0.4))
+  await expect(header).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 0.9))
+  await expect(header).toBeVisible()
+  await header.getByRole('link', { name: 'Inicio', exact: true }).click()
+  await expect(header).toBeHidden()
+  await expect(hero.locator('h1')).toBeInViewport()
+  await expect(page.locator('#proyectos')).not.toBeInViewport()
+  await page.goto('/projects')
+  await expect(header).toBeVisible()
+})
 test('anchors, catalog, history, language persistence and return from detail', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('Experiencia', { exact: true })).toHaveCount(0)
@@ -66,6 +88,11 @@ test('mobile keyboard menu, skip link, reduced motion and escape', async ({ page
   await expect(page.getByText('Saltar al contenido')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
+  await expect(page.locator('header')).toBeHidden()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Continuar a Proyectos' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#proyectos')).toBeFocused()
   const menu = page.getByRole('button', { name: 'Menú' })
   await menu.focus()
   await page.keyboard.press('Enter')
@@ -81,6 +108,16 @@ test('mobile keyboard menu, skip link, reduced motion and escape', async ({ page
   await expect(page.locator('nav')).toBeHidden()
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
 })
+test('sections enter once and the closing landscape is decorative', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.locator('#inicio a').click()
+  await expect(page.locator('#proyectos')).toHaveAttribute('data-entered', 'true')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('#contacto')).toHaveAttribute('data-entered', 'true')
+  await expect(page.locator('#contacto + canvas[aria-hidden=true]')).toBeInViewport()
+  await expect(page.locator('#proyectos')).toHaveAttribute('data-entered', 'true')
+})
 test('animated scene pauses off screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
@@ -93,7 +130,11 @@ test('animated scene pauses off screen', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect
     .poll(() =>
-      page.evaluate(() => document.getAnimations().every((a) => a.playState === 'paused')),
+      page
+        .locator('#inicio')
+        .evaluate((hero) =>
+          hero.getAnimations({ subtree: true }).every((a) => a.playState === 'paused'),
+        ),
     )
     .toBe(true)
 })
@@ -112,17 +153,30 @@ test('fallback without canvas or storage', async ({ page }) => {
   await page.getByRole('button', { name: /Idioma/ }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const [width, height] of [
+  [320, 640],
+  [390, 844],
+  [768, 1024],
+  [1024, 768],
+  [1366, 768],
+  [1440, 900],
+  [1903, 985],
+  [1920, 1080],
+]) {
   test('layout at ' + width + 'px', async ({ page }) => {
-    await page.setViewportSize({
-      width,
-      height: width === 320 ? 640 : width === 390 ? 844 : width === 1440 ? 900 : 768,
-    })
+    await page.setViewportSize({ width, height })
     for (const path of paths.slice(0, 5)) {
       await page.goto(path)
       for (const lang of ['es', 'en']) {
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
         await page.evaluate(() => document.fonts.ready)
+        if (path === '/') {
+          expect(
+            await page.locator('#inicio').evaluate((el) => el.clientHeight),
+          ).toBeGreaterThanOrEqual(height)
+          await expect(page.locator('#proyectos')).not.toBeInViewport()
+          await expect(page.locator('#inicio .button')).toHaveCount(0)
+        }
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
         )
@@ -134,7 +188,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
             path + ' ' + lang,
           ).toBe(true)
         }
-        await page.locator('header button').first().click()
+        await page.getByRole('button', { name: /ES\/EN/ }).click()
       }
     }
   })
@@ -143,6 +197,7 @@ test('mobile accessibility with the English navigation open', async ({ page }) =
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await page.getByRole('button', { name: /Idioma/ }).click()
+  await page.getByRole('link', { name: 'Continue to Projects' }).click()
   await page.getByRole('button', { name: 'Menu' }).click()
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

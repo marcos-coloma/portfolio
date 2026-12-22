@@ -1,0 +1,18 @@
+.landscape {
+  display: block;
+  pointer-events: none;
+  width: 100%;
+  height: clamp(175px, 22vw, 380px);
+  margin-top: clamp(-84px, -4vw, -22px);
+  position: relative;
+  z-index: -1;
+  opacity: 0.77;
+  mask-image: linear-gradient(transparent, black 32%, black 79%, transparent);
+  object-fit: cover;
+  object-position: left bottom;
+}
+@media (max-width: 760px) {
+  .landscape {
+    margin-top: 0;
+  }
+}

@@ -28,7 +28,10 @@ function glow(ctx: Context, [x, y]: Point, radius: number, alpha: number) {
 function dot(ctx: Context, [x, y]: Point, r: number, opacity: number) {
   ctx.fillStyle = 'rgba(249,250,255,' + opacity + ')'
   ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
+  // Keep the nodes circular when the scene scales differently along each axis.
+  const { a, d } = ctx.getTransform()
+  const ratio = Math.sqrt(d / a)
+  ctx.ellipse(x, y, r * ratio, r / ratio, 0, 0, Math.PI * 2)
   ctx.fill()
 }
 function interpolate(points: Point[], x: number, smooth: boolean) {

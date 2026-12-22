@@ -15,8 +15,8 @@ export function HeroScene() {
         h = scene.clientHeight
       if (!w || !h) return
       const density = Math.min(window.devicePixelRatio, 1.75, 2800 / w)
-      const narrow = window.innerWidth <= 760
-      const offset = narrow ? 735 : 0
+      const inlineScene = getComputedStyle(scene).position === 'relative'
+      const offset = inlineScene ? 735 : 0
       canvases.forEach((canvas, index) => {
         canvas.width = Math.round(w * density)
         canvas.height = Math.round(h * density)
@@ -25,7 +25,7 @@ export function HeroScene() {
         ctx.translate(-offset, 0)
       })
       drawTerrain(contexts[0]!)
-      if (!narrow && w < 1200) {
+      if (!inlineScene && w < 1200) {
         for (const ctx of contexts.slice(1)) {
           ctx!.translate(290, 48)
           ctx!.scale(0.82, 0.86)

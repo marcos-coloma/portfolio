@@ -3,6 +3,7 @@ import { initReactI18next, useTranslation } from 'react-i18next'
 import type { Language, Text } from '../content/types'
 const es = {
   skip: 'Saltar al contenido',
+  continueTo: 'Continuar a {{section}}',
   home: 'Inicio',
   menu: 'Menú',
   close: 'Cerrar menú',
@@ -38,6 +39,7 @@ const es = {
 }
 const en: typeof es = {
   skip: 'Skip to content',
+  continueTo: 'Continue to {{section}}',
   home: 'Home',
   menu: 'Menu',
   close: 'Close menu',

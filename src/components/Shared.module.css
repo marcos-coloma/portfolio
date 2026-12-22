@@ -1,8 +1,73 @@
 .section {
-  margin-top: var(--space);
+  position: relative;
+  margin-top: clamp(86px, 9.5vw, 172px);
 }
 .section[id='proyectos'] {
-  margin-top: 0;
+  margin-top: clamp(54px, 9svh, 110px);
+}
+.section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 100cqi;
+  left: calc(50% - 50cqi);
+  background: center / 100% 100% no-repeat;
+}
+.section[id='proyectos']::before,
+.section[id='sobre-mi']::before {
+  top: clamp(-160px, -9vw, -70px);
+  height: clamp(300px, 34vw, 620px);
+  background-image: url('/scene/contours.svg');
+  mask-image: linear-gradient(90deg, #0009, #0001 27%, #0002 65%, black);
+}
+.section[id='sobre-mi']::before {
+  transform: scaleX(-1);
+  top: clamp(-235px, -13vw, -100px);
+  opacity: 0.8;
+}
+.section[id='conocimientos']::before {
+  inset-block: -110px -50px;
+  background-image: url('/scene/connections.svg');
+  mask-image: linear-gradient(90deg, black, #0003 6%, transparent 24% 76%, #0003 94%, black);
+}
+@keyframes ambientShift {
+  from {
+    translate: 0 -24px;
+  }
+  to {
+    translate: 0 24px;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0.32;
+    translate: 0 16px;
+  }
+}
+@keyframes drawLine {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .section::before {
+      animation: ambientShift linear both;
+      animation-timeline: view();
+    }
+  }
+  .section[data-entered] .heading,
+  .section[data-entered] .card {
+    animation: enter 0.52s ease-out backwards;
+  }
+  .section[data-entered] .heading h2:before {
+    transform-origin: left;
+    animation: drawLine 0.55s ease-out;
+  }
+  .section[data-entered] .card:nth-child(even) {
+    animation-delay: 80ms;
+  }
 }
 .heading,
 .heading h2 {
@@ -12,12 +77,12 @@
 .heading {
   justify-content: space-between;
   min-height: 44px;
-  margin-bottom: clamp(11px, 1vw, 20px);
+  margin-bottom: clamp(18px, 1.9vw, 32px);
   gap: 12px;
 }
 .heading h2 {
   gap: clamp(14px, 1.25vw, 24px);
-  font-size: clamp(1.23rem, 1.32vw, 1.5rem);
+  font-size: clamp(1.35rem, 1.7vw, 1.9rem);
   letter-spacing: -0.02em;
 }
 .heading h2:before {
@@ -118,6 +183,11 @@
   }
 }
 @media (max-width: 760px) {
+  .section[id]::before {
+    opacity: 0.55;
+    background-size: max(100%, 850px) 100%;
+    background-position: right;
+  }
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;

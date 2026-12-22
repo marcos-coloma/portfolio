@@ -1,10 +1,10 @@
 .scene {
   position: absolute;
-  inset: 0 0 -8px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 6%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(transparent, #000 6%, #000 86%, transparent 99%);
   background: radial-gradient(ellipse at 83% 74%, #38394077, transparent 45%);
 }
 .scene:not([data-ready])::after {
@@ -104,13 +104,13 @@
     mask-image: linear-gradient(90deg, transparent 53%, black 72%);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .scene {
     position: relative;
     inset: auto;
-    width: calc(100% / 0.89);
-    margin-left: calc((100% - 100% / 0.89) / 2);
-    height: clamp(198px, 58vw, 340px);
+    width: 100cqi;
+    margin-left: calc(50% - 50cqi);
+    height: clamp(198px, 58vw, 37svh);
     margin-top: 10px;
     mask-image: linear-gradient(transparent, #000 14%, #000 83%, transparent);
   }
