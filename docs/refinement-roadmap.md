@@ -8,8 +8,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Consolidar la v1 | Completa | Alta | Baja | — | `codex/portfolio-v1` |
 | 01 | Pausar dibujos innecesarios | Integrada en `develop` | Alta | Baja | 00 | `fix/canvas-performance` |
-| 02 | Simplificar navegación y retornos | Verificada en rama | Alta | Baja | 00 | `fix/navigation-consistency` |
-| 03 | Unificar tipografía y espacios | Pendiente | Alta | Media | 00 | `refactor/design-system` |
+| 02 | Simplificar navegación y retornos | Integrada en `develop` | Alta | Baja | 00 | `fix/navigation-consistency` |
+| 03 | Unificar tipografía y espacios | Verificada en rama | Alta | Media | 00 | `refactor/design-system` |
 | 04 | Diferenciar proyectos destacados | Pendiente | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
 | 05 | Mejorar lectura de fichas | Pendiente | Muy alta | Alta | 04 | `feat/project-details` |
 | 06 | Rediseñar diagramas técnicos | Pendiente | Alta | Alta | 05 | `feat/architecture-diagrams` |
@@ -69,6 +69,12 @@ Pasaron lint, tipos, compilación, 10 pruebas unitarias y 30 de navegador. Se ve
 - **Alcance.** A3. Revisar encabezados, texto, espacios entre secciones y reglas compartidas. Contrastar las variantes de portada por separado.
 - **Aceptación.** Secciones, categorías y cuerpo se distinguen con claridad en todos los anchos. La escala aprobada queda en la [guía de diseño](design-system.md).
 - **Pruebas.** Medir tamaños calculados en 320, 393, 480, 760, 768 y 1440 px. Revisar saltos de línea, ampliación de texto y contraste.
+
+**Resultado · `271db96dc6`.** Los títulos de sección superan en tamaño y peso a las categorías en los seis anchos. En 393 px, «Conocimientos» pasó de 16,64 a 22 px, las categorías de 16,96 a 17 px y el texto de 15,36 a 16 px. La [guía](design-system.md) registra las medidas, los espacios y el contraste sobre fondos lisos.
+
+En portada se compararon el nombre blanco, el degradado continuo, una versión sin línea ni cursiva y una fuente alternativa. Se conservan Inter, el apellido plateado y la introducción en cursiva para distinguir el nombre de la red y la voz personal del rol. Cuando el texto ampliado ocupa la zona de los nodos, se atenúa el fondo en formato horizontal.
+
+Pasaron lint, tipos, compilación, 10 pruebas unitarias y 32 de navegador, incluidas las de teclado y accesibilidad automática. Se revisaron en Edge cuatro rutas en ES y EN con ocho anchos y tamaño de fuente raíz al 100 %, 125 % y 200 %. Las 192 combinaciones quedaron sin desplazamiento horizontal de página. La revisión móvil se hizo con ventanas emuladas y la ampliación se simuló mediante CSS.
 
 ### 04 · Destacados
 

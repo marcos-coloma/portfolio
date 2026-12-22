@@ -1,6 +1,6 @@
-# Sistema de diseño · v1.0.0
+# Sistema de diseño · Etapa 03
 
-Esta guía describe la versión etiquetada. Para evaluar una modificación, compará su resultado con los [criterios de la etapa correspondiente](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala de la [etapa 03](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -22,23 +22,27 @@ La presentación pone el nombre de Marcos Coloma a la izquierda y deja que la re
 
 ## Tipografía
 
-Inter variable se sirve localmente en redonda y cursiva, con pesos disponibles de 100 a 900. El cuerpo hereda una altura de línea de 1,55. Los encabezados generales usan peso 620, altura de línea de 1,22 y espaciado de −0,025 em.
+Inter variable se sirve localmente en redonda y cursiva, con pesos de 100 a 900. La escala combina `rem` y ancho de pantalla. Con una raíz de 16 px, el navegador calcula los siguientes tamaños en píxeles.
 
-| Elemento | Tratamiento de la v1 |
-| --- | --- |
-| Nombre | Peso 690. En escritorio usa entre 4,3 y 6,45 rem, con ajustes por proporción y ancho. El apellido lleva un degradado gris. |
-| Rol | Peso 510. Entre 1,8 y 2,4 rem en escritorio. |
-| Introducción | Cursiva, borde izquierdo y hasta 27 em en escritorio. En móvil se limita a 21,5 em. |
-| Título de sección | Entre 1,35 y 1,9 rem en escritorio, 1,14 rem hasta 760 px y 1,04 rem hasta 480 px. |
-| Categorías de conocimientos | 1,06 rem y peso 580. La inversión de jerarquía en móvil está registrada en la auditoría. |
-| Ficha de proyecto | Título entre 2,15 y 4,8 rem. Párrafos de hasta 76 ch con altura de línea de 1,78. |
+| Uso | Variable | 320 | 393 | 480 | 760 | 768 | 1440 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Título de sección | `--type-section` | 22 | 22 | 22,6 | 24,7 | 24,76 | 29,8 |
+| Categoría y título de tarjeta | `--type-subheading` | 17 | 17 | 17 | 17,12 | 17,14 | 18,48 |
+| Cuerpo y descripción de tarjeta | `--type-body` | 16 | 16 | 16 | 16 | 16 | 16,8 |
+
+Los títulos de página y sección usan peso 640. Las categorías y títulos de tarjeta usan peso 590 e interlineado de 1,35. El cuerpo usa interlineado de 1,65 y las fichas limitan los párrafos a 76 ch. El catálogo y las fichas adaptan `--type-page` al ancho disponible. La navegación y los metadatos usan `--type-small`, y las etiquetas e idiomas usan `--type-caption`.
+
+La portada conserva una escala propia. El nombre usa peso 690, con degradado gris en el apellido. El rol usa peso 510. La introducción conserva la cursiva, la línea izquierda y un ancho de hasta 27 em en escritorio y 21,5 em en móvil.
+
+Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` son 18,49:1, 11,28:1 y 8,19:1. Sobre `--surface` son 17,48:1, 10,67:1 y 7,74:1. Las capas de luz y degradados requieren revisión visual adicional.
 
 ## Composición y espaciado
 
 - El contenedor mide el 88 % del ancho hasta un máximo de 1490 px. Pasa al 91 % hasta 1100 px y al 89 % hasta 760 px.
 - La portada ocupa como mínimo `100svh`. Puede crecer en pantallas bajas. La flecha de avance tiene un área de 48 × 48 px.
-- Las secciones se separan con `clamp(86px, 9.5vw, 172px)`. Proyectos usa `clamp(54px, 9svh, 110px)` al salir de la portada.
-- La grilla de proyectos usa dos columnas, un espacio de 18 a 32 px y tarjetas con radio de 16 px. Las fichas tienen un ancho máximo de 1000 px.
+- Entre secciones, `--gap-section` va de 4 a 9 rem. Proyectos conserva `clamp(54px, 9svh, 110px)` al salir de la portada. El pie usa `--gap-footer` de 64 a 112 px.
+- Entre bloques, `--gap-block` va de 1,5 a 2,5 rem. Después del título y entre tarjetas, `--gap-heading` va de 1 a 2 rem. Entre una categoría y su texto, `--gap-text` mide 0,5 rem.
+- La grilla de proyectos usa dos columnas y tarjetas con radio de 16 px. Las fichas tienen un ancho máximo de 1000 px.
 - La cabecera mide entre 68 y 82 px en escritorio y 62 px hasta 760 px. Las anclas reservan su altura y un margen adicional de 26 px para las secciones de contenido.
 
 ## Adaptaciones
@@ -48,12 +52,14 @@ Inter variable se sirve localmente en redonda y cursiva, con pesos disponibles d
 | Desde 1201 px y proporción de al menos 17/10 | El nombre ajusta su tamaño a la altura disponible. |
 | Hasta 1200 px | Se reducen el nombre y los espacios de la portada. La red ajusta su encuadre por debajo de 1200 px. |
 | Desde 761 px en formato cuadrado o vertical | El paisaje ocupa su propio espacio entre descripción y áreas. |
-| Hasta 900 px | La navegación contextual se despliega mediante un botón de menú. |
-| Hasta 850 px | Los flujos de arquitectura se leen en vertical y las decisiones pasan a una columna. |
-| Hasta 760 px | Nombre en dos líneas, red sobre el margen derecho y tres áreas con icono y título. Proyectos, conocimientos, biografía y contacto pasan a una columna. |
+| Contenedor de hasta 56,25 rem | La navegación contextual se despliega mediante un botón de menú. |
+| Contenedor de hasta 53,125 rem | Los flujos de arquitectura se leen en vertical y las decisiones pasan a una columna. |
+| Contenedor de hasta 47,5 rem | Proyectos, conocimientos, biografía y contacto pasan a una columna. |
+| Hasta 760 px | Nombre en dos líneas, red sobre el margen derecho y tres áreas con icono y título. |
 | Hasta 760 px y altura de 720 px o menos | El nombre vuelve a una línea. |
-| Hasta 480 px | El icono de proyecto se ubica sobre el texto. Se reducen los encabezados de sección. |
-| Hasta 380 px | Se oculta la línea decorativa que precede a los títulos de sección. |
+| Contenedor de hasta 30 rem | El icono de proyecto se ubica sobre el texto. |
+| Contenedor menor a 19,5 rem | Se oculta el trazo decorativo para dar espacio al título de sección. |
+| Contenedor menor a 15 rem | Las áreas de interés se apilan y la cabecera reduce sus espacios. |
 
 ## Componentes y comportamiento
 
