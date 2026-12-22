@@ -64,7 +64,18 @@ Agregá una entrada a `projects` en `src/content/projects.ts`, siguiendo el tipo
 2. Completá título, categoría, resumen y detalle en ambos idiomas. Ordená las tecnologías por relevancia. Las primeras cuatro aparecen en la tarjeta y el conjunto completo en el detalle.
 3. Describí los flujos en `details.flows`. Cada fila contiene una secuencia de nodos. Usá `twoWay: true` para una comunicación bidireccional. Agregá los motivos técnicos en `details.decisions`.
 4. Incluí solo los enlaces comprobados en `links`. La imagen y su texto alternativo bilingüe son opcionales.
-5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Cuando ningún proyecto está destacado, la navegación lleva directamente al catálogo. Un slug desconocido o despublicado muestra la página 404.
+5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Un slug desconocido o despublicado muestra la página 404.
+
+La selección de [proyectos](src/app/sections.ts) determina qué accesos se muestran en el inicio.
+
+| Proyectos publicados | Sección de inicio | Destino del menú «Proyectos» |
+| --- | --- | --- |
+| Todos destacados | «Proyectos», sin enlace adicional | `/#proyectos` |
+| Solo algunos destacados | «Proyectos destacados» con «Ver todos» | `/#proyectos` |
+| Ninguno destacado | Se omite la sección | `/projects` |
+| Ninguno publicado | Se omite la sección | Se omite el enlace |
+
+Al volver desde una ficha abierta en el sitio, el historial recupera la lista, la posición y el foco de la tarjeta original. Si se abre la ficha por URL o en otra pestaña, «Ver catálogo» ofrece una salida directa a `/projects`. La cabecera conserva «Inicio» y el pie ofrece «Volver arriba» cuando el contenido supera la altura de la ventana.
 
 El filtrado de proyectos es de presentación. El contenido estático puede terminar en el paquete del navegador incluso si una entrada está oculta. Mantené fuera del código cualquier dato privado.
 

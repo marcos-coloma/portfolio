@@ -7,8 +7,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | Etapa | Objetivo | Estado | Prioridad | Complejidad | Depende de | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Consolidar la v1 | Completa | Alta | Baja | — | `codex/portfolio-v1` |
-| 01 | Pausar dibujos innecesarios | Verificada en rama | Alta | Baja | 00 | `fix/canvas-performance` |
-| 02 | Simplificar navegación y retornos | Pendiente | Alta | Baja | 00 | `fix/navigation-consistency` |
+| 01 | Pausar dibujos innecesarios | Integrada en `develop` | Alta | Baja | 00 | `fix/canvas-performance` |
+| 02 | Simplificar navegación y retornos | Verificada en rama | Alta | Baja | 00 | `fix/navigation-consistency` |
 | 03 | Unificar tipografía y espacios | Pendiente | Alta | Media | 00 | `refactor/design-system` |
 | 04 | Diferenciar proyectos destacados | Pendiente | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
 | 05 | Mejorar lectura de fichas | Pendiente | Muy alta | Alta | 04 | `feat/project-details` |
@@ -59,6 +59,10 @@ La ventana móvil se emuló en Edge. La instancia sin interfaz mantuvo `visibili
 - **Alcance.** A2. Revisar «Ver todos», «Volver a proyectos», «Inicio» y «Volver arriba». Mantener la ruta del catálogo.
 - **Aceptación.** El catálogo sigue accesible por URL. Cada acceso visible ofrece un destino útil y el retorno conserva contexto, foco y desplazamiento.
 - **Pruebas.** Casos con cero destacados, todos destacados y selección parcial. Recorrer catálogo y ficha con teclado, historial y menú móvil. Actualizar las expectativas de Playwright.
+
+**Resultado · `5756e94622`.** El inicio muestra «Ver todos» cuando hay una selección parcial de proyectos publicados. El catálogo conserva su ruta y «Inicio» en la cabecera. Las fichas recuperan la tarjeta de origen al volver desde el detalle. Un acceso directo ofrece «Ver catálogo». El pie detecta si hay desplazamiento vertical y actualiza «Volver arriba» al cambiar el tamaño de la ventana.
+
+Pasaron lint, tipos, compilación, 10 pruebas unitarias y 30 de navegador. Se verificaron teclado, historial, foco, posición de lectura, menú móvil, rutas directas y accesibilidad automática. En Edge local se probaron también las tres configuraciones de destacados con variantes en memoria, sin modificar los proyectos guardados. La revisión móvil se hizo con tamaños de pantalla emulados.
 
 ### 03 · Sistema de diseño
 
