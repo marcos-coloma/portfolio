@@ -1,0 +1,155 @@
+export type Point = [number, number]
+export type Frame = {
+  time: number
+  moving: boolean
+  scroll: number
+  pointer: Point
+  strength: number
+  wave?: { origin: Point; age: number }
+}
+export type View = { w: number; h: number; mobile: boolean; density: number }
+type Prepare = (view: View) => (frame: Frame) => void
+
+export function fit(ctx: CanvasRenderingContext2D, { w, h, density }: View) {
+  ctx.canvas.width = Math.round(w * density)
+  ctx.canvas.height = Math.round(h * density)
+  ctx.scale(ctx.canvas.width / w, ctx.canvas.height / h)
+}
+
+// Input stays in CSS pixels, independently of the canvas density and art direction.
+export function animate(element: HTMLElement, prepare: Prepare, fps = 60, interactive = false) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const small = matchMedia('(max-width: 760px)')
+  let draw: ReturnType<Prepare> | undefined
+  let visible = false,
+    raf = 0,
+    last = 0,
+    next = 0,
+    time = 0
+  let pointer: Point | undefined, down: Point | undefined
+  let pulse: { origin: Point; start: number } | undefined
+  let x = 0,
+    y = 0,
+    strength = 0
+  const events = new AbortController()
+  const options = { passive: true, signal: events.signal }
+  function move(e: PointerEvent) {
+    if (!e.isPrimary || !visible || reduced.matches) return
+    pointer = [e.clientX, e.clientY]
+  }
+  function leave() {
+    pointer = down = undefined
+  }
+  window.addEventListener('pointermove', move, options)
+  window.addEventListener('pointercancel', leave, options)
+  document.documentElement.addEventListener('pointerleave', leave, options)
+  window.addEventListener('blur', leave, options)
+  if (interactive) {
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (
+          !e.isPrimary ||
+          e.button !== 0 ||
+          (e.target instanceof Element && e.target.closest('a,button,input,select,textarea'))
+        )
+          return
+        move(e)
+        down = pointer
+      },
+      options,
+    )
+    window.addEventListener(
+      'pointerup',
+      (e) => {
+        if (!e.isPrimary) return
+        if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10) {
+          const box = element.getBoundingClientRect()
+          const px = e.clientX - box.left,
+            py = e.clientY - box.top
+          if (px >= 0 && px <= box.width && py >= 0 && py <= box.height)
+            pulse = { origin: [px, py], start: time }
+        }
+        down = undefined
+      },
+      options,
+    )
+  }
+  window.addEventListener(
+    'pointerup',
+    (e) => {
+      if (e.pointerType !== 'mouse') leave()
+    },
+    options,
+  )
+  function tick(now: number) {
+    raf = 0
+    if (!visible || document.hidden) return
+    const moving = !reduced.matches
+    if (moving) raf = requestAnimationFrame(tick)
+    const mobile = small.matches
+    const interval = 1000 / Math.min(fps, mobile ? 30 : 60)
+    if (draw && moving && now < next - 1) return
+    next = now - next > interval ? now + interval : next + interval
+    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0
+    last = now
+    const box = element.getBoundingClientRect()
+    const w = box.width,
+      h = box.height
+    if (!w || !h) return
+    draw ??= prepare({
+      w,
+      h,
+      mobile,
+      density: Math.min(window.devicePixelRatio, 1.75, 2800 / w, 2400 / h),
+    })
+    time += dt
+    const px = pointer ? pointer[0] - box.left : -1
+    const py = pointer ? pointer[1] - box.top : -1
+    const inside = px >= 0 && py >= 0 && px <= w && py <= h
+    const step = 1 - Math.exp(-dt * 12)
+    if (inside) {
+      x += (px - x) * (strength < 0.01 ? 1 : step)
+      y += (py - y) * (strength < 0.01 ? 1 : step)
+    }
+    strength += ((inside ? 1 : 0) - strength) * step
+    if (pulse && time - pulse.start > 2) pulse = undefined
+    draw({
+      moving,
+      time: moving ? time : 0,
+      scroll: moving ? Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight + h))) : 0,
+      pointer: [x, y],
+      strength: moving ? strength : 0,
+      wave: pulse && { origin: pulse.origin, age: time - pulse.start },
+    })
+  }
+  function restart() {
+    cancelAnimationFrame(raf)
+    next = last = 0
+    leave()
+    pulse = undefined
+    strength = 0
+    if (visible && !document.hidden) raf = requestAnimationFrame(tick)
+  }
+  function resize() {
+    draw = undefined
+    restart()
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    element.dataset.visible = String(visible)
+    restart()
+  })
+  const size = new ResizeObserver(resize)
+  size.observe(element)
+  visibility.observe(element)
+  reduced.addEventListener('change', restart, options)
+  small.addEventListener('change', resize, options)
+  document.addEventListener('visibilitychange', restart, options)
+  return () => {
+    events.abort()
+    cancelAnimationFrame(raf)
+    size.disconnect()
+    visibility.disconnect()
+  }
+}

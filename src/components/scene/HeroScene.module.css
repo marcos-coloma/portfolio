@@ -39,8 +39,7 @@
     radial-gradient(ellipse 54% 90% at 11% 23%, var(--bg) 10%, #0a0a0ceb 54%, transparent 88%),
     linear-gradient(90deg, #0a0a0c44, transparent 65%);
 }
-.scene canvas,
-.network {
+.scene canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -49,34 +48,6 @@
 }
 .network {
   mask-image: linear-gradient(90deg, transparent 41%, #000 56%);
-}
-@keyframes drift {
-  from {
-    transform: translateY(-1%);
-  }
-  to {
-    transform: translateY(1.2%);
-  }
-}
-@keyframes pulse {
-  from {
-    opacity: 0.08;
-  }
-  to {
-    opacity: 0.94;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .network {
-    animation: drift 9s ease-in-out infinite alternate;
-  }
-  .network canvas + canvas {
-    animation: pulse 3.7s ease-in-out infinite alternate;
-  }
-  .scene:not([data-visible='true']) .network,
-  .scene:not([data-visible='true']) .network canvas {
-    animation-play-state: paused;
-  }
 }
 @media (max-width: 1120px) {
   .network {

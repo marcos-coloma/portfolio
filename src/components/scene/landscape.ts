@@ -1,22 +1,22 @@
+import type { Point } from './motion'
 // Logical coordinates keep the horizon and mesh aligned across display densities.
 export const width = 1600
 export const height = 620
-type Point = [number, number]
 type Context = CanvasRenderingContext2D
-function randomSource(seed: number) {
+export function randomSource(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296
   }
 }
-function line(ctx: Context, points: Point[], alpha: number, weight = 1) {
+export function line(ctx: Context, points: Point[], alpha: number, weight = 1) {
   ctx.beginPath()
   for (const [x, y] of points) ctx.lineTo(x, y)
   ctx.lineWidth = weight
   ctx.strokeStyle = 'rgba(221,224,238,' + alpha + ')'
   ctx.stroke()
 }
-function glow(ctx: Context, [x, y]: Point, radius: number, alpha: number) {
+export function glow(ctx: Context, [x, y]: Point, radius: number, alpha: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius)
   g.addColorStop(0, 'rgba(248,249,255,' + alpha + ')')
   g.addColorStop(0.21, 'rgba(226,229,250,' + alpha * 0.32 + ')')
@@ -25,16 +25,16 @@ function glow(ctx: Context, [x, y]: Point, radius: number, alpha: number) {
   ctx.fillStyle = g
   ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
 }
-function dot(ctx: Context, [x, y]: Point, r: number, opacity: number) {
+export function dot(ctx: Context, [x, y]: Point, r: number, opacity: number) {
   ctx.fillStyle = 'rgba(249,250,255,' + opacity + ')'
   ctx.beginPath()
   // Keep the nodes circular when the scene scales differently along each axis.
   const { a, d } = ctx.getTransform()
-  const ratio = Math.sqrt(d / a)
+  const ratio = Math.sqrt(Math.abs(d / a))
   ctx.ellipse(x, y, r * ratio, r / ratio, 0, 0, Math.PI * 2)
   ctx.fill()
 }
-function interpolate(points: Point[], x: number, smooth: boolean) {
+export function interpolate(points: Point[], x: number, smooth: boolean) {
   let i = 1
   while (i < points.length - 1 && x > points[i][0]) i++
   const [start, y0] = points[i - 1]
@@ -43,7 +43,7 @@ function interpolate(points: Point[], x: number, smooth: boolean) {
   return y0 + (y1 - y0) * (smooth ? u * u * (3 - 2 * u) : u)
 }
 
-const ridges: Point[][] = [
+export const ridges: Point[][] = [
   [
     [0, 421],
     [60, 444],
@@ -120,15 +120,16 @@ const ridges: Point[][] = [
     [1600, 574],
   ],
 ]
-export function drawTerrain(ctx: Context) {
+export function drawTerrain([sky, mid, front]: Context[]) {
   const random = randomSource(772)
   for (let i = 0; i < 340; i++) {
     const x = random() * width,
       y = random() * height
-    dot(ctx, [x, y], random() * 0.95, random() * 0.35)
+    dot(sky, [x, y], random() * 0.95, random() * 0.35)
   }
   // Haze is drawn behind each silhouette. Layers further away have sharper peaks.
   ridges.forEach((anchors, layer) => {
+    const ctx = layer < 2 ? sky : layer === 2 ? mid : front
     const rough = layer < 2
     const ridge: Point[] = []
     const segment = (a: Point, b: Point, amplitude: number) => {
@@ -214,7 +215,7 @@ export function drawTerrain(ctx: Context) {
 // The portrait composition follows the right margin before crossing the horizon.
 export const mobileView = { width: 800, height: 1400 }
 // prettier-ignore
-const mobileStrands: Point[][] = [
+export const mobileStrands: Point[][] = [
   [[-40,1080],[100,1016],[202,1040],[334,988],[488,1004],[620,937],[730,950],[850,860]],
   [[-40,953],[98,968],[202,1040],[310,1104],[440,1057],[620,937],[689,733],[820,642]],
   [[-30,1120],[100,1016],[220,964],[334,988],[485,953],[629,923],[738,789],[849,722]],
@@ -228,7 +229,7 @@ const mobileStrands: Point[][] = [
   [[837,16],[731,191],[618,276],[650,334],[709,447],[831,508]],
   [[-35,1196],[95,1096],[234,1091],[334,988],[485,953],[620,937],[847,879]],
 ]
-const desktopStrands: Point[][] = [
+export const desktopStrands: Point[][] = [
   [
     [595, 304],
     [706, 254],
@@ -329,7 +330,7 @@ const desktopStrands: Point[][] = [
   ],
 ]
 // Sample a Catmull-Rom spline between adjacent nodes.
-function sample(nodes: Point[], index: number, u: number): Point {
+export function sample(nodes: Point[], index: number, u: number): Point {
   const a = nodes[Math.max(0, index - 1)],
     b = nodes[index],
     c = nodes[index + 1],
@@ -345,58 +346,4 @@ function sample(nodes: Point[], index: number, u: number): Point {
     )
   }
   return [axis(0), axis(1)]
-}
-
-export function drawNetwork(ctx: Context, light: Context, mobile: boolean) {
-  const strands = mobile ? mobileStrands : desktopStrands
-  const random = randomSource(4921)
-  const seen = new Set<string>()
-  const nodes = strands.flat().filter((p) => {
-    const key = p.join(',')
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-  for (const [i, node] of nodes.entries()) {
-    for (const other of nodes.slice(i + 1)) {
-      const dist = Math.hypot(node[0] - other[0], node[1] - other[1])
-      if (dist < 146 && random() < 0.58) line(ctx, [node, other], random() * 0.25 + 0.045, 0.85)
-    }
-  }
-  strands.forEach((strand, layer) => {
-    const bright = [0, 2, 3].includes(layer)
-    for (let thread = 0; thread < (bright ? 16 : 7); thread++) {
-      const path: Point[] = []
-      const spread = (random() - 0.5) * 46
-      const frequency = random() * 1.4 + 1
-      for (let i = 0; i < strand.length - 1; i++) {
-        for (let j = 0; j < 22; j++) {
-          const [x, y] = sample(strand, i, j / 22)
-          const offset =
-            thread === 0
-              ? 0
-              : spread * Math.sin((x / 90) * frequency + layer) * Math.sin((i + j / 22) * 1.4)
-          const point: Point = [x, y + offset]
-          path.push(point)
-          if (random() < 0.013) dot(ctx, point, random() * 0.95, random() * 0.8)
-        }
-      }
-      line(
-        ctx,
-        path,
-        thread === 0 ? (bright ? 0.68 : 0.32) : random() * (bright ? 0.145 : 0.085),
-        thread === 0 ? 1.35 : 0.76,
-      )
-    }
-  })
-  nodes.forEach((point) => {
-    const [x, y] = point
-    const common = strands.filter((strand) => strand.some((p) => p[0] === x && p[1] === y)).length
-    const r = common > 1 ? Math.min(5.6, common + random() * 2) : random() * 1.65 + 0.65
-    glow(ctx, point, r * 8, 0.28)
-    glow(ctx, point, r * 3, 0.46)
-    dot(ctx, point, r, 0.94)
-    glow(light, point, r * 7, 0.4)
-    dot(light, point, r * 1.08, 1)
-  })
 }

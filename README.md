@@ -67,9 +67,11 @@ Los dos proyectos iniciales se contrastaron con los README de [Web II](https://g
 - En `src/content/profile.ts` editá la biografía y `education`. La primera formación alimenta el subtítulo académico.
 - Para mostrar experiencia, incorporá en `experience` un objeto con `role: copy(...)`, `organization` y `summary: copy(...)`. Cuando el arreglo está vacío también se oculta su enlace en el menú.
 
-### Escena de portada
+### Escenas y movimiento
 
-`src/components/scene/HeroScene.tsx` controla el tamaño y la visibilidad. `landscape.ts` traza perfiles de montaña, una malla y curvas interpoladas con nodos en Canvas 2D. La semilla fija mantiene la composición al cambiar el tamaño. Las capas se dibujan al ajustar las dimensiones y CSS anima la posición de la red y la intensidad de las luces. Se limita la densidad de píxeles y se pausa el movimiento fuera de pantalla.
+En `src/components/scene`, `landscape.ts` define la geometría de la red y las montañas en Canvas 2D. `network.ts` mueve los nodos compartidos, ilumina los que se acercan al puntero y propaga una onda con cada clic o toque breve. Al acercarse al horizonte, los pulsos de luz iluminan la malla. `terrain.ts` guarda las cordilleras en tres capas y las desplaza a distintas velocidades en la portada y en Contacto.
+
+`Ambient.tsx` anima las curvas de Proyectos y las conexiones de los márgenes. `motion.ts` gestiona el puntero, el desplazamiento y el ciclo de dibujo. Los eventos son pasivos para respetar el scroll táctil. Las escenas se pausan fuera de pantalla y en pestañas ocultas. La portada se limita a 60 cuadros por segundo en escritorio y 30 en móvil, el paisaje final a 30 y los detalles de fondo a 20.
 
 La presentación ocupa al menos una pantalla. Una flecha permite avanzar a la primera sección disponible. La navegación aparece al dejar atrás la mayor parte de la portada. Hasta 760 px de ancho, la red sigue el margen derecho y cruza el horizonte sobre las tres áreas de interés, que muestran solo sus iconos y títulos. En tablet vertical, el paisaje tiene espacio propio entre la descripción y las áreas. Con movimiento reducido se conserva la escena estática. Si Canvas falla, se mantienen los gradientes y curvas CSS. Para incorporar una escena 3D más adelante, reemplazá el interior de `HeroScene` y conservá su contenedor decorativo, el comportamiento accesible y el diseño móvil.
 

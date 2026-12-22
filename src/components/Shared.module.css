@@ -5,39 +5,31 @@
 .section[id='proyectos'] {
   margin-top: clamp(54px, 9svh, 110px);
 }
-.section::before {
-  content: '';
+.section .ambient {
   position: absolute;
   z-index: -1;
   pointer-events: none;
   width: 100cqi;
   left: calc(50% - 50cqi);
+  height: clamp(300px, 34vw, 620px);
   background: center / 100% 100% no-repeat;
 }
-.section[id='proyectos']::before,
-.section[id='sobre-mi']::before {
+.section[id='proyectos'] .ambient,
+.section[id='sobre-mi'] .ambient {
   top: clamp(-160px, -9vw, -70px);
-  height: clamp(300px, 34vw, 620px);
   background-image: url('/scene/contours.svg');
   mask-image: linear-gradient(90deg, #0009, #0001 27%, #0002 65%, black);
 }
-.section[id='sobre-mi']::before {
+.section[id='sobre-mi'] .ambient {
   transform: scaleX(-1);
   top: clamp(-235px, -13vw, -100px);
   opacity: 0.8;
 }
-.section[id='conocimientos']::before {
-  inset-block: -110px -50px;
+.section[id='conocimientos'] .ambient {
+  top: -110px;
+  height: calc(100% + 160px);
   background-image: url('/scene/connections.svg');
   mask-image: linear-gradient(90deg, black, #0003 6%, transparent 24% 76%, #0003 94%, black);
-}
-@keyframes ambientShift {
-  from {
-    translate: 0 -24px;
-  }
-  to {
-    translate: 0 24px;
-  }
 }
 @keyframes enter {
   from {
@@ -51,11 +43,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .section::before {
-      animation: ambientShift linear both;
-      animation-timeline: view();
-    }
+  .section[id] .ambient[data-visible] {
+    background-image: none;
   }
   .section[data-entered] .heading,
   .section[data-entered] .card {
@@ -183,20 +172,21 @@
   }
 }
 @media (max-width: 760px) {
-  .section[id]::before {
+  .section[id] .ambient {
     opacity: 0.95;
     background-size: max(100%, 570px) 100%;
     background-position: right;
     mask-image: linear-gradient(90deg, #0005, #0003 47%, #000b 85%, black);
   }
-  .section[id='conocimientos']::before {
-    inset-block: -70px;
+  .section[id='conocimientos'] .ambient {
+    top: -70px;
+    height: calc(100% + 140px);
     background-size: 720px 430px;
     background-position: right -10px top;
     background-repeat: repeat-y;
     mask-image: linear-gradient(90deg, transparent 63%, #0002 80%, #0006 93%, black);
   }
-  .section[id='sobre-mi']::before {
+  .section[id='sobre-mi'] .ambient {
     top: -126px;
     mask-image: linear-gradient(90deg, #0003, #0002 65%, black);
   }

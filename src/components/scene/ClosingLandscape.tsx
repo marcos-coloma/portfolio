@@ -1,32 +1,28 @@
 import { useEffect, useRef } from 'react'
-import { drawTerrain, height, width } from './landscape'
+import { height, width } from './landscape'
+import { animate, fit } from './motion'
+import { prepareTerrain } from './terrain'
 import styles from './ClosingLandscape.module.css'
 
 export function ClosingLandscape() {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const element = canvas.current!
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        const ctx = element.getContext('2d')
-        if (!ctx) return
-        ctx.setTransform(-1, 0, 0, 1, width, element.height - height)
-        drawTerrain(ctx)
+    const ctx = element.getContext('2d')
+    if (!ctx) return
+    return animate(
+      element,
+      (view) => {
+        const { w, h } = view
+        fit(ctx, view)
+        const scale = Math.max(w / width, h / 395)
+        ctx.translate(width * scale, h)
+        ctx.scale(-scale, scale)
+        ctx.translate(0, -height)
+        return prepareTerrain(ctx, view, true)
       },
-      { rootMargin: '360px' },
+      30,
     )
-    observer.observe(element)
-    return () => observer.disconnect()
   }, [])
-  return (
-    <canvas
-      className={styles.landscape}
-      ref={canvas}
-      width={width}
-      height={395}
-      aria-hidden="true"
-    />
-  )
+  return <canvas className={styles.landscape} ref={canvas} aria-hidden="true" />
 }

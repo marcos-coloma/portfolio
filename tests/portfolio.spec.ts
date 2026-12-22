@@ -56,14 +56,25 @@ test('the hero fills the first screen and navigation appears while scrolling to 
   await expect(header).toBeVisible()
 })
 test('anchors, catalog, history, language persistence and return from detail', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   await expect(page.getByText('Experiencia', { exact: true })).toHaveCount(0)
   await page.locator('#inicio a[href="/#proyectos"]').click()
   await expect(page.locator('#proyectos')).toBeFocused()
   await expect(page.locator('nav [aria-current]')).toHaveText('Proyectos')
+  // Let the heading settle so Playwright doesn't re-scroll the moving link during click().
+  const projects = page.locator('#proyectos')
+  await expect(projects).toHaveAttribute('data-entered', 'true')
+  await projects.evaluate(async (section) => {
+    await Promise.all(
+      section.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    )
+  })
   const scroll = await page.evaluate(() => scrollY)
   await page.getByRole('link', { name: 'Ver todos' }).click()
   await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeInViewport()
+  await expect(page.locator('main')).toBeFocused()
   await page.goBack()
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0)
   await page.locator('a[href="/projects/realtime-collaboration"]').click()
@@ -118,25 +129,68 @@ test('sections enter once and the closing landscape is decorative', async ({ pag
   await expect(page.locator('#contacto + canvas[aria-hidden=true]')).toBeInViewport()
   await expect(page.locator('#proyectos')).toHaveAttribute('data-entered', 'true')
 })
-test('animated scene pauses off screen', async ({ page }) => {
+// Observe actual canvas paints, including draws that don't use CSS animations.
+async function trackScene(page: import('@playwright/test').Page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    const prototype = CanvasRenderingContext2D.prototype
+    const clear = prototype.clearRect
+    prototype.clearRect = function (...args) {
+      this.canvas.dataset.paints = String(Number(this.canvas.dataset.paints || 0) + 1)
+      clear.apply(this, args)
+    }
+    const ellipse = prototype.ellipse
+    prototype.ellipse = function (...args) {
+      // An idle node has radius <= 5.6 * 1.08, regardless of how the canvas is scaled.
+      if (args[2] * args[3] > 6.1 ** 2) this.canvas.dataset.highlight = 'true'
+      ellipse.apply(this, args)
+    }
+  })
   await page.goto('/')
-  await expect(page.locator('[data-ready=true]')).toHaveCount(1)
+  await expect(page.locator('#inicio [data-ready=true]')).toHaveCount(1)
+}
+test('the network reacts to proximity and all canvases pause off screen or with reduced motion', async ({
+  page,
+}) => {
+  await trackScene(page)
+  const network = page.locator('#inicio canvas').last()
+  const paints = () => network.evaluate((el) => Number(el.getAttribute('data-paints')))
+  await expect.poll(paints).toBeGreaterThan(2)
+  await page.mouse.move(1051, 411)
+  await expect(network).toHaveAttribute('data-highlight', 'true')
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  )
+  await expect(page.locator('#inicio [data-visible=false]')).toHaveCount(1)
+  const stopped = await paints()
+  const closing = page.locator('#contacto + canvas')
   await expect
-    .poll(() =>
-      page.evaluate(() => document.getAnimations().some((a) => a.playState === 'running')),
-    )
-    .toBe(true)
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  await expect
-    .poll(() =>
-      page
-        .locator('#inicio')
-        .evaluate((hero) =>
-          hero.getAnimations({ subtree: true }).every((a) => a.playState === 'paused'),
-        ),
-    )
-    .toBe(true)
+    .poll(async () => Number(await closing.getAttribute('data-paints')))
+    .toBeGreaterThan(4)
+  expect(await paints()).toBe(stopped)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(paints).toBeGreaterThan(stopped)
+  const still = await paints()
+  await page.mouse.click(1000, 405)
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  expect(await paints()).toBe(still)
+})
+test.describe('touch interaction', () => {
+  test.use({ hasTouch: true, viewport: { width: 393, height: 852 } })
+  test('a tap sends light to nearby nodes and keeps normal navigation', async ({ page }) => {
+    await trackScene(page)
+    const network = page.locator('#inicio canvas').last()
+    await page.touchscreen.tap(310, 162)
+    await expect(network).toHaveAttribute('data-highlight', 'true')
+    await page.locator('#inicio a').tap()
+    await expect(page.locator('#proyectos')).toBeFocused()
+    await expect
+      .poll(async () => Number(await page.locator('#proyectos canvas').getAttribute('data-paints')))
+      .toBeGreaterThan(3)
+  })
 })
 test('fallback without canvas or storage', async ({ page }) => {
   await page.addInitScript(() => {

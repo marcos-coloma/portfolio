@@ -4,6 +4,7 @@ import { ArrowUpRight, Database, Layers, RadioTower } from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { fullName, profile } from '../content/profile'
 import type { Project } from '../content/types'
+import { Ambient } from './scene/Ambient'
 import styles from './Shared.module.css'
 
 export function Metadata({ title, description }: { title?: string; description?: string }) {
@@ -53,6 +54,7 @@ export function Section({
       aria-labelledby={id + '-title'}
       className={'container ' + styles.section}
     >
+      <Ambient id={id} />
       <div className={styles.heading}>
         <h2 id={id + '-title'}>{title}</h2>
         {action}
