@@ -19,6 +19,7 @@ import {
 import { useCopy } from '../app/i18n'
 import { isVisible, featured } from '../app/sections'
 import { Metadata, Section, ProjectList } from '../components/Shared'
+import { HeroScene } from '../components/scene/HeroScene'
 import { experience, education, fullName, links, profile } from '../content/profile'
 import { interests, skills } from '../content/skills'
 import styles from './Home.module.css'
@@ -68,6 +69,7 @@ function Hero() {
             </Link>
           )}
         </div>
+        <HeroScene />
         <ul className={styles.interests} aria-label={t('areas')}>
           {interests.map(({ title, description }, i) => {
             const Icon = interestIcons[i]
