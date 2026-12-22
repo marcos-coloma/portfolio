@@ -1,0 +1,107 @@
+# Plan de refinamiento · v1.1
+
+La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. Las etapas 01 a 12 pertenecen al siguiente ciclo. El estado de cada fila corresponde al cierre de la versión anterior.
+
+## Seguimiento
+
+| Etapa | Objetivo | Estado | Prioridad | Complejidad | Depende de | Rama |
+| --- | --- | --- | --- | --- | --- | --- |
+| 00 | Consolidar la v1 | Completa | Alta | Baja | — | `codex/portfolio-v1` |
+| 01 | Pausar dibujos innecesarios | Pendiente | Alta | Baja | 00 | `fix/canvas-performance` |
+| 02 | Simplificar navegación y retornos | Pendiente | Alta | Baja | 00 | `fix/navigation-consistency` |
+| 03 | Unificar tipografía y espacios | Pendiente | Alta | Media | 00 | `refactor/design-system` |
+| 04 | Diferenciar proyectos destacados | Pendiente | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
+| 05 | Mejorar lectura de fichas | Pendiente | Muy alta | Alta | 04 | `feat/project-details` |
+| 06 | Rediseñar diagramas técnicos | Pendiente | Alta | Alta | 05 | `feat/architecture-diagrams` |
+| 07 | Priorizar conocimientos | Pendiente | Alta | Media | 03 | `refactor/skills-section` |
+| 08 | Personalizar la biografía | Pendiente | Media | Media | 07 | `refactor/about-section` |
+| 09 | Adaptar ventanas de poca altura | Pendiente | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
+| 10 | Afinar contacto y pie | Pendiente | Media | Baja | 02, 03 | `feat/contact-improvements` |
+| 11 | Revisar movimiento secundario | Pendiente | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
+| 12 | Auditar y cerrar la v1.1 | Pendiente | Alta | Media | 01 a 11 | `release/v1.1.0` |
+
+## Trabajo por etapa
+
+Cada rama parte de `develop` cuando comienza su etapa. Se revisa su diferencia con `develop`, se valida y se integra localmente al aprobar el resultado. `codex/portfolio-v1` conserva el cierre original y `main` queda intacta. Los commits usan Conventional Commits en inglés y agrupan cambios por responsabilidad. El trabajo se mantiene local.
+
+En etapas visuales, comparar primero la propuesta con las [decisiones adoptadas](design-decisions.md). Revisar el resultado en escritorio y móvil, en ES y EN, con teclado y con movimiento reducido. Para cada cierre, registrar pruebas, limitaciones y commit en el seguimiento. Los comandos comunes están en el [README](../README.md).
+
+## Alcance, aceptación y pruebas
+
+### 00 · Consolidación
+
+- **Alcance.** Guardar la interactividad, documentar diseño y auditoría, identificar la versión y preparar la rama de integración.
+- **Aceptación.** El tag anotado `v1.0.0` y la rama inicial `develop` apuntan al mismo commit. Los valores de contacto locales y archivos generados quedan fuera de Git.
+- **Pruebas.** Instalación con lockfile congelado, lint, tipos, Vitest, build, Playwright, revisión del índice y comprobación de referencias Git.
+
+### 01 · Canvas
+
+- **Alcance.** A1 de la auditoría. Revisar el criterio de visibilidad en la presentación y su interacción con la cabecera fija.
+- **Aceptación.** La red deja de dibujarse cuando solo queda una franja cubierta. Vuelve a animarse al regresar, sin saltos, y conserva la respuesta a clic y toque.
+- **Pruebas.** Repetir la medición de A1 tras usar la flecha, al desplazarse manualmente y al volver al inicio. Comprobar también pestaña oculta y movimiento reducido.
+
+### 02 · Navegación
+
+- **Alcance.** A2. Revisar «Ver todos», «Volver a proyectos», «Inicio» y «Volver arriba». Mantener la ruta del catálogo.
+- **Aceptación.** El catálogo sigue accesible por URL. Cada acceso visible ofrece un destino útil y el retorno conserva contexto, foco y desplazamiento.
+- **Pruebas.** Casos con cero destacados, todos destacados y selección parcial. Recorrer catálogo y ficha con teclado, historial y menú móvil. Actualizar las expectativas de Playwright.
+
+### 03 · Sistema de diseño
+
+- **Alcance.** A3. Revisar encabezados, texto, espacios entre secciones y reglas compartidas. Contrastar las variantes de portada por separado.
+- **Aceptación.** Secciones, categorías y cuerpo se distinguen con claridad en todos los anchos. La escala aprobada queda en la [guía de diseño](design-system.md).
+- **Pruebas.** Medir tamaños calculados en 320, 393, 480, 760, 768 y 1440 px. Revisar saltos de línea, ampliación de texto y contraste.
+
+### 04 · Destacados
+
+- **Alcance.** Diferenciar la API de favoritos y el sistema colaborativo mediante representaciones de su funcionamiento. Comparar composición compacta y extendida.
+- **Aceptación.** Se reconoce el problema de cada proyecto y su aporte técnico antes de abrir la ficha. Los elementos gráficos siguen la identidad de la portada y dejan visibles los enlaces.
+- **Pruebas.** Comparar capturas con uno y dos destacados, títulos largos y anchos pequeños. Verificar foco y apertura con teclado y toque.
+
+### 05 · Fichas
+
+- **Alcance.** A4. Ordenar problema, solución y decisiones, agrupar tecnologías por función y revisar los enlaces entre proyectos.
+- **Aceptación.** Cada ficha permite localizar la principal decisión técnica al comienzo de la lectura. Los contenidos, enlaces y limitaciones se pueden contrastar con el proyecto.
+- **Pruebas.** Abrir las dos rutas directamente y desde inicio. Revisar enlaces opcionales, idioma, orden de encabezados, 404 y retorno.
+
+### 06 · Arquitectura
+
+- **Alcance.** A4. Adaptar cada flujo al sistema que describe. Evaluar un servidor compartido para los canales de Realtime Collaboration.
+- **Aceptación.** El lector distingue participantes, servidor, ranking y catálogo. Se conservan el sentido y el propósito de cada conexión, también sin animación y mediante texto.
+- **Pruebas.** Contrastar ambos diagramas con las fichas. Comparar la altura móvil con los 669 px de referencia y revisar el ancho alrededor de 850 px, etiquetas en inglés y lectura asistida.
+
+### 07 · Conocimientos
+
+- **Alcance.** Organizar competencias principales, complementarias y en formación. Evaluar vínculos a usos reales en proyectos.
+- **Aceptación.** Backend y sistemas se identifican como foco. Seguridad e IA conservan su estado formativo. Cada ejemplo remite a una implementación verificable.
+- **Pruebas.** Revisar orden de lectura en una y dos columnas, categorías largas y referencias a proyectos ocultos.
+
+### 08 · Sobre mí
+
+- **Alcance.** Diferenciar la biografía de la introducción y conservar la formación y la ubicación.
+- **Aceptación.** Cada párrafo aporta información confirmada por Marcos. El inglés preserva el sentido de la versión en español.
+- **Pruebas.** Revisión editorial de ambas versiones, legibilidad móvil y comportamiento sin datos opcionales.
+
+### 09 · Formato horizontal
+
+- **Alcance.** A5. Revisar composición de portada, menú y legibilidad en poca altura.
+- **Aceptación.** El texto y la red se distinguen, la continuación del recorrido es clara y ningún control se solapa o queda inaccesible. El formato vertical mantiene la composición aprobada.
+- **Pruebas.** Comparar 667 × 375 y 844 × 390 con A5. Rotar el dispositivo emulado y revisar también 393 × 852, 768 × 1024 y 1024 × 768.
+
+### 10 · Contacto
+
+- **Alcance.** Distinguir enlaces de perfil, correo y llamada. Evaluar copia del correo con confirmación accesible. Conservar el cierre visual.
+- **Aceptación.** Los datos ausentes se ocultan. Si se añade copia, el usuario puede recuperar el correo aunque el portapapeles esté bloqueado.
+- **Pruebas.** Validar con y sin variables locales, comprobar destinos sin iniciar llamadas ni enviar mensajes, y revisar el pie en páginas cortas y largas.
+
+### 11 · Movimiento
+
+- **Alcance.** Revisar las entradas de secciones y tarjetas, el movimiento ambiental y la transición al paisaje final.
+- **Aceptación.** La portada concentra la atención. La lectura, el foco y las acciones permanecen estables durante el desplazamiento. El modo reducido conserva el contenido.
+- **Pruebas.** Regresión de A1, navegación rápida entre anclas, puntero, toque, ausencia de Canvas y cambio de preferencia de movimiento durante la sesión.
+
+### 12 · Cierre
+
+- **Alcance.** Repetir la auditoría, comparar con la v1 y actualizar documentación, versión y registro de cambios.
+- **Aceptación.** Cada hallazgo inicial tiene una resolución o un aplazamiento justificado. Las verificaciones pasan y se identifican las pruebas manuales que sigan pendientes antes de etiquetar la v1.1.
+- **Pruebas.** Instalación reproducible, lint, tipos, pruebas unitarias y de navegador, compilación, accesibilidad y comparación visual. Revisar datos privados, archivos versionados y estado de Git.
