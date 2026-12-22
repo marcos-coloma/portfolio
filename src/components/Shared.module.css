@@ -1,6 +1,6 @@
 .section {
   position: relative;
-  margin-top: clamp(86px, 9.5vw, 172px);
+  margin-top: var(--gap-section);
 }
 .section[id='proyectos'] {
   margin-top: clamp(54px, 9svh, 110px);
@@ -65,14 +65,16 @@
 }
 .heading {
   justify-content: space-between;
-  min-height: 44px;
-  margin-bottom: clamp(18px, 1.9vw, 32px);
+  margin-bottom: var(--gap-heading);
   gap: 12px;
+}
+.heading a {
+  flex: none;
 }
 .heading h2 {
   gap: clamp(14px, 1.25vw, 24px);
-  font-size: clamp(1.35rem, 1.7vw, 1.9rem);
-  letter-spacing: -0.02em;
+  font-size: var(--type-section);
+  letter-spacing: -0.03em;
 }
 .heading h2:before {
   content: '';
@@ -84,7 +86,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(18px, 1.8vw, 32px);
+  gap: var(--gap-heading);
 }
 .card {
   position: relative;
@@ -129,14 +131,16 @@
   transform: translate(2px, -2px);
 }
 .card :is(h2, h3) {
-  font-size: clamp(1.05rem, 1.16vw, 1.3rem);
-  font-weight: 600;
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-subheading);
+  line-height: 1.35;
 }
 .card p {
   color: var(--text);
-  margin: 8px 0 17px;
-  font-size: clamp(0.91rem, 0.95vw, 1.05rem);
-  line-height: 1.5;
+  margin: var(--gap-text) 0 1rem;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
 }
 .tags {
   margin-top: auto;
@@ -145,10 +149,10 @@
   gap: 7px;
 }
 .tags li {
-  font-size: clamp(0.76rem, 0.77vw, 0.9rem);
+  font-size: var(--type-caption);
   font-weight: 480;
   line-height: 1.5;
-  padding: 3px 10px;
+  padding: 3px 0.625em;
   background: var(--raised);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -190,12 +194,7 @@
     top: -126px;
     mask-image: linear-gradient(90deg, #0003, #0002 65%, black);
   }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
   .heading h2 {
-    font-size: 1.14rem;
     gap: 10px;
   }
   .heading h2:before {
@@ -203,41 +202,36 @@
     height: 2px;
   }
   .heading a {
-    font-size: 0.86rem;
     gap: 6px;
   }
-  .card p {
-    font-size: 0.89rem;
+}
+@container (width <= 47.5rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 480px) {
+@container (width <= 30rem) {
   .card {
     display: block;
   }
   .card .icon {
     margin-bottom: 12px;
   }
-  .heading {
-    gap: 5px;
-  }
-  .heading h2 {
-    font-size: 1.04rem;
-  }
-  .heading a {
-    font-size: 0.8rem;
-  }
-  .heading h2:before {
-    width: 14px;
-  }
   .heading a svg {
     width: 15px;
   }
 }
-@media (max-width: 380px) {
+@container (width < 24rem) {
+  .heading {
+    flex-wrap: wrap;
+    gap: var(--gap-text);
+  }
+}
+@container (width < 19.5rem) {
+  .heading h2 {
+    font-size: clamp(1.25rem, 12cqi, var(--type-section));
+  }
   .heading h2:before {
     display: none;
-  }
-  .heading h2 {
-    max-width: 60%;
   }
 }

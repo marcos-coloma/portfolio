@@ -1,4 +1,5 @@
 .header {
+  container-type: inline-size;
   height: var(--header);
   position: sticky;
   top: 0;
@@ -51,7 +52,7 @@
 }
 .homeLink {
   min-height: 44px;
-  font-size: clamp(0.9rem, 1.02vw, 1.1rem);
+  font-size: var(--type-small);
   font-weight: 520;
   gap: 9px;
   margin-right: auto;
@@ -64,7 +65,7 @@
   position: relative;
   height: 100%;
   gap: 11px;
-  font-size: clamp(0.9rem, 1.02vw, 1.1rem);
+  font-size: var(--type-small);
   font-weight: 480;
   letter-spacing: -0.015em;
   color: #dddddf;
@@ -99,7 +100,7 @@
 .language {
   order: 2;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: var(--type-caption);
   font-weight: 550;
   color: var(--muted);
   min-height: 44px;
@@ -135,11 +136,12 @@
   transform: none;
 }
 .footer {
-  margin-top: var(--space);
+  margin-top: var(--gap-footer);
   padding-block: 22px;
   justify-content: space-between;
+  flex-wrap: wrap;
   border-top: 1px solid var(--rule);
-  font-size: 0.875rem;
+  font-size: var(--type-small);
   color: var(--muted);
 }
 .footer span {
@@ -162,7 +164,7 @@
     gap: 7px;
   }
 }
-@media (max-width: 900px) {
+@container (width <= 56.25rem) {
   .bar {
     gap: 18px;
   }
@@ -207,9 +209,18 @@
     height: 2px;
   }
 }
+@container (width < 15rem) {
+  .bar {
+    gap: 6px;
+  }
+  .homeLink svg,
+  .language svg {
+    display: none;
+  }
+}
 @media (max-width: 480px) {
   .footer {
-    font-size: 0.76rem;
+    font-size: var(--type-caption);
     gap: 8px;
   }
 }

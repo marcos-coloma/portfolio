@@ -160,8 +160,10 @@ test('mobile keyboard menu, skip link, reduced motion and escape', async ({ page
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  const skip = page.getByText('Saltar al contenido')
+  await expect(skip).toBeAttached()
   await page.keyboard.press('Tab')
-  await expect(page.getByText('Saltar al contenido')).toBeFocused()
+  await expect(skip).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
   await expect(page.locator('header')).toBeHidden()
@@ -214,6 +216,58 @@ async function trackScene(page: import('@playwright/test').Page) {
   await page.goto('/')
   await expect(page.locator('#inicio [data-ready=true]')).toHaveCount(1)
 }
+test('content keeps its type hierarchy when text is enlarged in either language', async ({
+  page,
+}) => {
+  await page.goto('/')
+  for (const lang of ['es', 'en']) {
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    for (const width of [320, 393, 480, 760, 768, 1440]) {
+      await page.setViewportSize({ width, height: 852 })
+      for (const scale of ['100%', '200%']) {
+        const sizes = await page.evaluate(async (scale) => {
+          document.documentElement.style.fontSize = scale
+          await document.fonts.ready
+          const size = (selector: string) =>
+            parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)
+          return {
+            section: size('#conocimientos h2'),
+            category: size('#conocimientos dt'),
+            body: size('#conocimientos dd'),
+            project: size('#proyectos h3'),
+            description: size('#proyectos a p'),
+            overflow: document.documentElement.scrollWidth > innerWidth,
+          }
+        }, scale)
+        const context = [lang, width, scale].join(' ')
+        expect(sizes.section, context).toBeGreaterThan(sizes.category)
+        expect(sizes.category, context).toBeGreaterThan(sizes.body)
+        expect(sizes.project, context).toBe(sizes.category)
+        expect(sizes.description, context).toBe(sizes.body)
+        expect(sizes.overflow, context).toBe(false)
+      }
+    }
+    await page.getByRole('button', { name: /ES\/EN/ }).click()
+  }
+})
+test('catalog and project details reflow at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const path of paths.slice(1, 4)) {
+    await page.goto(path)
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    for (const lang of ['es', 'en']) {
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await page.evaluate(() => document.fonts.ready)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        path + ' ' + lang,
+      ).toBeLessThanOrEqual(320)
+      await page.getByRole('button', { name: /ES\/EN/ }).click()
+    }
+  }
+})
 for (const [width, height] of [
   [1440, 900],
   [1920, 1080],

@@ -121,7 +121,12 @@ export function Home() {
                     {translate(area)}
                     {learning && <span>{t('learning')}</span>}
                   </dt>
-                  <dd>{typeof items === 'string' ? items : translate(items)}</dd>
+                  <dd>
+                    {(typeof items === 'string' ? items : translate(items)).replaceAll(
+                      ' · ',
+                      '\u00a0· ',
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -151,7 +156,7 @@ export function Home() {
                     <div key={entry.degree.es}>
                       <strong>{translate(entry.degree)}</strong>
                       <p>
-                        {entry.institution} · {entry.shortName}
+                        {entry.institution}&nbsp;· {entry.shortName}
                       </p>
                       <span>{translate(entry.status)}</span>
                     </div>

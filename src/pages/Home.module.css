@@ -87,6 +87,7 @@
   display: flex;
   margin-top: clamp(54px, 10svh, 132px);
   width: max-content;
+  max-width: 100%;
 }
 .interests li {
   position: relative;
@@ -174,20 +175,22 @@
 }
 .skills > div {
   border-top: 1px solid var(--rule);
-  padding-block: clamp(22px, 2vw, 33px);
+  padding-block: var(--gap-heading);
 }
 .skills dt,
 .education h3 {
-  font-size: 1.06rem;
-  font-weight: 580;
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-subheading);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.25rem 0.75rem;
   flex-wrap: wrap;
 }
 .skills dt span {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--type-caption);
   letter-spacing: 0.01em;
   font-weight: 440;
   border-left: 1px solid var(--border);
@@ -196,52 +199,55 @@
 .skills dd,
 .education p,
 .education span {
-  margin-top: 7px;
+  margin-top: var(--gap-text);
   color: var(--text);
-  font-size: 0.96rem;
-  line-height: 1.78;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  text-wrap: balance;
 }
 .about,
 .contact {
-  padding-top: clamp(24px, 2.25vw, 40px);
+  padding-top: var(--gap-block);
   border-top: 1px solid var(--rule);
 }
 .about {
-  font-size: 1.05rem;
+  font-size: var(--type-body);
   color: var(--text);
-  line-height: 1.78;
+  line-height: var(--leading-body);
 }
-.about strong,
+.about strong {
+  color: var(--white);
+  font-weight: var(--weight-subheading);
+}
 .education h3 {
   color: var(--white);
-  font-weight: 570;
 }
 .location {
-  margin-top: 20px;
+  margin-top: var(--gap-heading);
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 0.9rem;
+  font-size: var(--type-small);
   color: var(--muted);
 }
 .location svg {
   width: 17px;
 }
 .education > div {
-  margin-top: 18px;
+  margin-top: var(--gap-text);
 }
 .education p {
   margin-top: 0;
 }
 .education span {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: var(--type-small);
 }
 .contact {
   align-items: center;
 }
 .contact h3 {
-  font-size: clamp(2.5rem, 4.6vw, 5.25rem);
+  font-size: min(18cqi, clamp(2.5rem, 4.6vw, 5.25rem));
   letter-spacing: -0.055em;
 }
 .contact a {
@@ -251,7 +257,7 @@
   padding-block: 14px;
   overflow-wrap: anywhere;
   color: var(--text);
-  font-size: clamp(0.92rem, 1.1vw, 1.18rem);
+  font-size: var(--type-body);
 }
 .contact a + a {
   border-top: 1px solid var(--rule);
@@ -399,6 +405,8 @@
   .interests p {
     display: none;
   }
+}
+@container (width <= 47.5rem) {
   .skills,
   .about,
   .contact {
@@ -406,17 +414,35 @@
   }
   .about,
   .contact {
-    gap: 25px;
-  }
-  .skills > div {
-    padding-block: 16px;
-  }
-  .skills dd,
-  .about {
-    font-size: 0.96rem;
+    gap: var(--gap-block);
   }
   .contact a {
     gap: 10px;
+  }
+}
+@container (width < 15rem) {
+  .content {
+    --interest-height: 7.25rem;
+  }
+  .content h1 {
+    font-size: 21cqi;
+  }
+  .interests {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    min-height: var(--interest-height);
+    text-align: left;
+  }
+  .interests li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .interests li + li:before {
+    display: none;
+  }
+  .interests svg {
+    margin: 0;
   }
 }
 @media (max-width: 760px) and (max-height: 720px) {
@@ -435,9 +461,6 @@
   }
 }
 @media (max-width: 360px) {
-  .contact a {
-    font-size: 0.84rem;
-  }
   .contact a svg {
     width: 16px;
   }
