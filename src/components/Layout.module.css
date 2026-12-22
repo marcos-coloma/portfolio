@@ -12,6 +12,9 @@
   inset-inline: 0;
   animation: reveal 200ms ease-out;
 }
+.header[data-contextual='true'] ~ main {
+  --covered-top: var(--header);
+}
 @keyframes reveal {
   from {
     opacity: 0;

@@ -149,6 +149,57 @@ async function trackScene(page: import('@playwright/test').Page) {
   await page.goto('/')
   await expect(page.locator('#inicio [data-ready=true]')).toHaveCount(1)
 }
+for (const [width, height] of [
+  [1440, 900],
+  [1920, 1080],
+  [393, 852],
+]) {
+  test(`hero canvases pause behind the header and resume on return at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await trackScene(page)
+    const scene = page.locator('#inicio [data-ready=true]')
+    const paints = () =>
+      scene
+        .locator('canvas')
+        .evaluateAll((canvases) =>
+          canvases.map((canvas) => Number(canvas.getAttribute('data-paints'))),
+        )
+    const ambient = page.locator('#proyectos canvas')
+    const projectPaints = () => ambient.evaluate((el) => Number(el.getAttribute('data-paints')))
+    async function expectPaused() {
+      await expect(scene).toHaveAttribute('data-visible', 'false')
+      const before = await paints()
+      // Wait for independent background draws to rule out a stalled animation loop.
+      const start = await projectPaints()
+      await expect.poll(projectPaints).toBeGreaterThan(start + 3)
+      expect(await paints()).toEqual(before)
+    }
+    async function expectPlaying() {
+      const before = await paints()
+      await expect.poll(async () => (await paints()).every((n, i) => n > before[i] + 1)).toBe(true)
+    }
+    await expectPlaying()
+    await page.locator('#inicio a').click()
+    await expect(page.locator('header')).toBeVisible()
+    await expectPaused()
+
+    // Exercise both sides of the coverage boundary without following an anchor.
+    const bottom = await scene.evaluate((el) => el.getBoundingClientRect().bottom + scrollY)
+    const header = await page.locator('header').evaluate((el) => el.getBoundingClientRect().height)
+    await page.evaluate((top) => scrollTo(0, top), bottom - header - 36)
+    await expectPlaying()
+    // On mobile the header only mounts once the hero's trailing interests also scroll up.
+    await page.evaluate(
+      (top) => scrollTo(0, top),
+      Math.ceil(bottom - (width === 393 ? 40 : header)),
+    )
+    await expectPaused()
+    await page.getByRole('link', { name: 'Inicio', exact: true }).click()
+    await expectPlaying()
+  })
+}
 test('the network reacts to proximity and all canvases pause off screen or with reduced motion', async ({
   page,
 }) => {

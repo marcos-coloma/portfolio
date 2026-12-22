@@ -135,14 +135,18 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     draw = undefined
     restart()
   }
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    element.dataset.visible = String(visible)
-    restart()
-  })
+  // Edge contact has zero area but can still be reported as intersecting.
+  const visibility = new IntersectionObserver(
+    (entries) => {
+      visible = entries[entries.length - 1].intersectionRatio > 0
+      element.dataset.visible = String(visible)
+      restart()
+    },
+    { threshold: Number.EPSILON },
+  )
   const size = new ResizeObserver(resize)
   size.observe(element)
-  visibility.observe(element)
+  visibility.observe(element.querySelector('[data-visibility-target]') ?? element)
   reduced.addEventListener('change', restart, options)
   small.addEventListener('change', resize, options)
   document.addEventListener('visibilitychange', restart, options)

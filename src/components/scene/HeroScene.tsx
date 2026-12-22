@@ -47,6 +47,7 @@ export function HeroScene() {
   }, [])
   return (
     <div className={styles.scene} ref={root} aria-hidden="true">
+      <span className={styles.visibilityTarget} data-visibility-target />
       <canvas />
       <canvas className={styles.network} />
     </div>

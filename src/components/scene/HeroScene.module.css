@@ -46,6 +46,11 @@
   height: 100%;
   display: block;
 }
+/* The lower edge crosses the viewport when the last visible strip slides under the header. */
+.visibilityTarget {
+  position: absolute;
+  inset: 0 0 var(--covered-top, 0px);
+}
 .network {
   mask-image: linear-gradient(90deg, transparent 41%, #000 56%);
 }
