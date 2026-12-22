@@ -2,6 +2,15 @@
 
 Portfolio personal bilingüe de desarrollo de software. La portada reúne los proyectos destacados, los conocimientos técnicos, el perfil académico y las formas de contacto. Cada proyecto tiene una página con su arquitectura, sus funcionalidades y las decisiones de implementación.
 
+## Versión y documentación
+
+La etiqueta local `v1.0.0` identifica el cierre de la primera versión. El refinamiento de la v1.1 parte de `develop`. El trabajo y las revisiones se mantienen en local.
+
+- [Sistema de diseño](docs/design-system.md) y [decisiones adoptadas](docs/design-decisions.md).
+- [Auditoría de la v1.0.0](docs/audits/v1.0.0.md) con mediciones, valoración visual y resultados de verificación.
+- [Plan de refinamiento](docs/refinement-roadmap.md) con alcance, ramas y criterios de aceptación por etapa.
+- [Registro de cambios](CHANGELOG.md).
+
 ## Ejecución local
 
 Entorno comprobado en Windows con Node.js 24.11.1 y pnpm 11.12.0. El proyecto usa módulos ES y fija la versión de pnpm en `package.json`.
