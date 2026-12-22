@@ -1,13 +1,13 @@
 # Plan de refinamiento · v1.1
 
-La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. Las etapas 01 a 12 pertenecen al siguiente ciclo. El estado de cada fila corresponde al cierre de la versión anterior.
+La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. Las etapas 01 a 12 pertenecen al siguiente ciclo. La tabla registra el avance en cada rama.
 
 ## Seguimiento
 
 | Etapa | Objetivo | Estado | Prioridad | Complejidad | Depende de | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Consolidar la v1 | Completa | Alta | Baja | — | `codex/portfolio-v1` |
-| 01 | Pausar dibujos innecesarios | Pendiente | Alta | Baja | 00 | `fix/canvas-performance` |
+| 01 | Pausar dibujos innecesarios | Verificada en rama | Alta | Baja | 00 | `fix/canvas-performance` |
 | 02 | Simplificar navegación y retornos | Pendiente | Alta | Baja | 00 | `fix/navigation-consistency` |
 | 03 | Unificar tipografía y espacios | Pendiente | Alta | Media | 00 | `refactor/design-system` |
 | 04 | Diferenciar proyectos destacados | Pendiente | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
@@ -39,6 +39,20 @@ En etapas visuales, comparar primero la propuesta con las [decisiones adoptadas]
 - **Alcance.** A1 de la auditoría. Revisar el criterio de visibilidad en la presentación y su interacción con la cabecera fija.
 - **Aceptación.** La red deja de dibujarse cuando solo queda una franja cubierta. Vuelve a animarse al regresar, sin saltos, y conserva la respuesta a clic y toque.
 - **Pruebas.** Repetir la medición de A1 tras usar la flecha, al desplazarse manualmente y al volver al inicio. Comprobar también pestaña oculta y movimiento reducido.
+
+**Resultado · `5fabda0878`.** La zona observada descuenta la altura de la cabecera contextual mientras está montada. La red y el terreno conservan sus dimensiones y solo se animan si queda superficie visible. Los fondos de las demás secciones mantienen su propio ciclo.
+
+Se contaron llamadas a `clearRect` de la red durante un segundo en Edge. La columna de desplazamiento manual corresponde a dejar 40 px bajo la cabecera. Cada par compara la v1 con la corrección.
+
+| Ventana | Flecha a Proyectos | Desplazamiento manual | Al volver al inicio |
+| --- | ---: | ---: | ---: |
+| 1440 × 900 | 61 → 0 | 61 → 0 | 61 → 60 |
+| 1920 × 1080 | 61 → 0 | 61 → 0 | 61 → 60 |
+| 393 × 852 | 0 → 0 | 31 → 0 | 31 → 30 |
+
+El terreno también registró cero dibujos durante las pausas. Las diferencias de una llamada al volver están dentro de la variación de la muestra. Se verificó la onda de clic después del regreso. Pasaron lint, tipos, compilación, 7 pruebas unitarias y 25 de navegador, incluidas las de toque y movimiento reducido.
+
+La ventana móvil se emuló en Edge. La instancia sin interfaz mantuvo `visibilityState` en `visible` al alternar pestañas. Se simuló `document.hidden` con el evento `visibilitychange` y se verificaron la pausa y la reanudación. Queda pendiente corroborar ese caso con una pestaña real en segundo plano.
 
 ### 02 · Navegación
 
