@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ArrowUpRight, Database, Layers, RadioTower } from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { fullName, profile } from '../content/profile'
@@ -80,13 +80,24 @@ export function ProjectList({
   heading?: 'h2' | 'h3'
 }) {
   const { translate } = useCopy()
+  const location = useLocation()
   return (
     <div className={styles.grid}>
       {entries.map((project) => {
         const Icon =
           project.icon === 'database' ? Database : project.icon === 'network' ? RadioTower : Layers
         return (
-          <Link className={styles.card} key={project.slug} to={'/projects/' + project.slug}>
+          <Link
+            className={styles.card}
+            key={project.slug}
+            id={'project-' + project.slug}
+            to={'/projects/' + project.slug}
+            state={{
+              sourceKey: location.key,
+              focusId: 'project-' + project.slug,
+              projectList: location.pathname === '/' ? 'home' : 'catalog',
+            }}
+          >
             <Icon className={styles.icon} />
             <div>
               <Heading>{translate(project.title)}</Heading>

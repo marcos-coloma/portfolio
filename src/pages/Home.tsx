@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import {
   ArrowDown,
   ArrowRight,
@@ -15,7 +15,7 @@ import {
   GitBranch,
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
-import { isVisible, featured, visibleSections } from '../app/sections'
+import { isVisible, featured, showAllLink, visibleSections } from '../app/sections'
 import { Metadata, Section, ProjectList } from '../components/Shared'
 import { HeroScene } from '../components/scene/HeroScene'
 import { ClosingLandscape } from '../components/scene/ClosingLandscape'
@@ -85,6 +85,7 @@ function Hero() {
 
 export function Home() {
   const { t, translate } = useCopy()
+  const location = useLocation()
   return (
     <>
       <Metadata />
@@ -93,12 +94,19 @@ export function Home() {
         {featured.length > 0 && (
           <Section
             id="proyectos"
-            title={t('featured')}
+            title={t(showAllLink ? 'featured' : 'projects')}
             action={
-              <Link className="inline" to="/projects">
-                {t('all')}
-                <ArrowRight />
-              </Link>
+              showAllLink && (
+                <Link
+                  className="inline"
+                  id="view-projects"
+                  to="/projects"
+                  state={{ sourceKey: location.key, focusId: 'view-projects' }}
+                >
+                  {t('all')}
+                  <ArrowRight />
+                </Link>
+              )
             }
           >
             <ProjectList entries={featured} />

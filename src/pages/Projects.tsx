@@ -1,25 +1,51 @@
 import { Fragment } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import { Metadata, ProjectList, Tags } from '../components/Shared'
 import { useCopy } from '../app/i18n'
-import { findProject, projects, publishedProjects } from '../content/projects'
+import { projectsTarget, published } from '../app/sections'
+import { findProject } from '../content/projects'
 import styles from './Projects.module.css'
 
 export function Catalog() {
   const { t } = useCopy()
-  const entries = publishedProjects(projects)
-  if (!entries.length) return <NotFound />
+  if (!published.length) return <NotFound />
   return (
     <div className={'container ' + styles.page}>
       <Metadata title={t('projects')} />
-      <Link className="inline" to="/#inicio">
-        <ArrowLeft />
-        {t('back')}
-      </Link>
       <h1>{t('projects')}</h1>
-      <ProjectList heading="h2" entries={entries} />
+      <ProjectList heading="h2" entries={published} />
     </div>
+  )
+}
+function ProjectReturn() {
+  const { t } = useCopy()
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const fromHome = state?.projectList === 'home'
+  const fromCatalog = state?.projectList === 'catalog'
+  return (
+    <Link
+      className="inline"
+      to={fromHome ? projectsTarget : '/projects'}
+      onClick={(event) => {
+        // Only pop a known in-app entry. Keep native link behavior for new tabs.
+        if (
+          (!fromHome && !fromCatalog) ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return
+        event.preventDefault()
+        void navigate(-1)
+      }}
+    >
+      <ArrowLeft />
+      {t(fromHome ? 'backProjects' : fromCatalog ? 'backCatalog' : 'seeCatalog')}
+    </Link>
   )
 }
 export function Detail() {
@@ -31,10 +57,7 @@ export function Detail() {
   return (
     <article className={'container ' + styles.page + ' ' + styles.detail}>
       <Metadata title={translate(project.title)} description={translate(project.summary)} />
-      <Link className="inline" to="/projects">
-        <ArrowLeft />
-        {t('backProjects')}
-      </Link>
+      <ProjectReturn />
       <div className={styles.category}>{translate(project.category)}</div>
       <h1>{translate(project.title)}</h1>
       <p className={styles.summary}>{translate(project.summary)}</p>
@@ -99,10 +122,7 @@ export function Detail() {
           </div>
         ))}
       </section>
-      <Link className="inline" to="/projects">
-        <ArrowLeft />
-        {t('backProjects')}
-      </Link>
+      <ProjectReturn />
     </article>
   )
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { contactLinks, experience } from './profile'
-import { isVisible } from '../app/sections'
+import { isVisible, projectNavigation } from '../app/sections'
 import { projects, featuredProjects, publishedProjects, findProject } from './projects'
 
 describe('publication rules', () => {
@@ -25,6 +25,27 @@ describe('publication rules', () => {
   it('handles an empty catalog', () => {
     expect(publishedProjects([])).toEqual([])
     expect(featuredProjects([])).toEqual([])
+    expect(projectNavigation([draft]).published).toHaveLength(0)
+  })
+  it('routes to the catalog when there are no published highlights', () => {
+    expect(projectNavigation([draft, other])).toMatchObject({
+      featured: [],
+      projectsTarget: '/projects',
+      showAllLink: false,
+    })
+  })
+  it('omits view all if every published project is already featured', () => {
+    expect(projectNavigation([projects[0], draft])).toMatchObject({
+      projectsTarget: '/#proyectos',
+      showAllLink: false,
+    })
+  })
+  it('links to a larger catalog when only some projects are featured', () => {
+    expect(projectNavigation(entries)).toMatchObject({
+      featured: [projects[0]],
+      projectsTarget: '/#proyectos',
+      showAllLink: true,
+    })
   })
 })
 describe('optional content', () => {

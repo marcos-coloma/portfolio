@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
-import { visibleSections, featured } from '../app/sections'
+import { visibleSections, projectsTarget } from '../app/sections'
 import { fullName } from '../content/profile'
 import { findProject } from '../content/projects'
 import styles from './Layout.module.css'
@@ -160,7 +160,7 @@ function Header({ active, contextual = false }: { active: string; contextual?: b
             return (
               <Link
                 key={id}
-                to={key === 'projects' && !featured.length ? '/projects' : '/#' + id}
+                to={key === 'projects' ? projectsTarget : '/#' + id}
                 onClick={() => setOpen(false)}
                 aria-current={active === id ? 'location' : undefined}
               >
@@ -175,33 +175,59 @@ function Header({ active, contextual = false }: { active: string; contextual?: b
   )
 }
 
+function Footer() {
+  const location = useLocation()
+  const { t } = useCopy()
+  const [scrollable, setScrollable] = useState(false)
+  useLayoutEffect(() => {
+    function update() {
+      setScrollable(document.documentElement.scrollHeight > document.documentElement.clientHeight)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(document.body)
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  return (
+    <footer className={'container ' + styles.footer}>
+      <span>
+        © {new Date().getFullYear()} {fullName}
+      </span>
+      {scrollable && (
+        <Link to="#main" replace state={location.state}>
+          {t('top')} <ArrowUp size={16} />
+        </Link>
+      )}
+    </footer>
+  )
+}
+
 export function Layout() {
   const location = useLocation()
+  const previous = useRef(location)
   const action = useNavigationType()
   const { t } = useCopy()
   useEffect(() => {
-    if (action !== 'POP') {
-      const target = document.getElementById(location.hash.slice(1) || 'main')
-      target?.focus({ preventScroll: true })
-    }
+    const origin = previous.current.state
+    previous.current = location
+    // ScrollRestoration handles the position. Restore focus only to the matching history entry.
+    if (action === 'POP' && origin?.sourceKey !== location.key) return
+    const id = action === 'POP' ? origin.focusId : location.hash.slice(1) || 'main'
+    document.getElementById(id)?.focus({ preventScroll: true })
   }, [action, location])
   return (
     <>
-      <a href="#main" className={styles.skip}>
+      <Link to="#main" className={styles.skip} replace state={location.state}>
         {t('skip')}
-      </a>
+      </Link>
       <Navigation />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className={'container ' + styles.footer}>
-        <span>
-          © {new Date().getFullYear()} {fullName}
-        </span>
-        <Link to={location.pathname + '#main'}>
-          {t('top')} <ArrowUp size={16} />
-        </Link>
-      </footer>
+      <Footer />
       <ScrollRestoration />
     </>
   )
