@@ -7,7 +7,7 @@
   position: relative;
   z-index: -1;
   opacity: 0.77;
-  mask-image: linear-gradient(transparent, black 32%, black 79%, transparent);
+  mask-image: linear-gradient(transparent, black 32%, black 72%, transparent 98%);
   object-fit: cover;
   object-position: left bottom;
 }

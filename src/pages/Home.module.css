@@ -151,6 +151,17 @@
   opacity: 0.032;
   mask-image: linear-gradient(transparent, black 10%, black 89%, transparent);
 }
+/* Fade the decorative layers into the page background without dimming the content. */
+.sections::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--bg), transparent) top / 100% clamp(96px, 12vw, 220px) no-repeat,
+    linear-gradient(transparent, var(--bg)) bottom / 100% clamp(64px, 7vw, 124px) no-repeat;
+}
 .skills,
 .about,
 .contact {
