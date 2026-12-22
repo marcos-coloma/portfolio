@@ -184,9 +184,21 @@
 }
 @media (max-width: 760px) {
   .section[id]::before {
-    opacity: 0.55;
-    background-size: max(100%, 850px) 100%;
+    opacity: 0.95;
+    background-size: max(100%, 570px) 100%;
     background-position: right;
+    mask-image: linear-gradient(90deg, #0005, #0003 47%, #000b 85%, black);
+  }
+  .section[id='conocimientos']::before {
+    inset-block: -70px;
+    background-size: 720px 430px;
+    background-position: right -10px top;
+    background-repeat: repeat-y;
+    mask-image: linear-gradient(90deg, transparent 63%, #0002 80%, #0006 93%, black);
+  }
+  .section[id='sobre-mi']::before {
+    top: -126px;
+    mask-image: linear-gradient(90deg, #0003, #0002 65%, black);
   }
   .grid {
     grid-template-columns: minmax(0, 1fr);

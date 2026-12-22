@@ -155,7 +155,11 @@ test('fallback without canvas or storage', async ({ page }) => {
 })
 for (const [width, height] of [
   [320, 640],
+  [375, 667],
   [390, 844],
+  [393, 852],
+  [430, 932],
+  [667, 375],
   [768, 1024],
   [1024, 768],
   [1366, 768],
@@ -176,6 +180,21 @@ for (const [width, height] of [
           ).toBeGreaterThanOrEqual(height)
           await expect(page.locator('#proyectos')).not.toBeInViewport()
           await expect(page.locator('#inicio .button')).toHaveCount(0)
+          const interests = page.locator('#inicio li')
+          await expect(interests).toHaveCount(3)
+          const row = await interests.evaluateAll((items) =>
+            items.map((item) => item.getBoundingClientRect().top),
+          )
+          expect(new Set(row).size).toBe(1)
+          await expect(page.locator('#inicio li p:visible')).toHaveCount(width <= 760 ? 0 : 3)
+          if (width <= 760) {
+            await expect(page.locator('#inicio li h2:visible')).toHaveCount(3)
+            const scene = page.locator('#inicio canvas').first()
+            await expect(scene).toHaveCSS('position', 'absolute')
+            const bounds = await scene.boundingBox()
+            expect(bounds!.y).toBe(0)
+            expect(bounds!.height).toBeLessThan(row[0] + 5)
+          }
         }
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,

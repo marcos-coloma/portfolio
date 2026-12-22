@@ -44,7 +44,15 @@ function Hero() {
         <p className={styles.role}>{profile.role}</p>
         {university && (
           <p className={styles.student}>
-            {t('student', { degree: translate(university.degree) })} · {university.shortName}
+            <span className={styles.fullStudy}>
+              {t('student', { degree: translate(university.degree) })} · {university.shortName}
+            </span>
+            <span className={styles.compactStudy}>
+              {translate(university.degree)}
+              <span>
+                {t('studentStatus')} · {university.shortName}
+              </span>
+            </span>
           </p>
         )}
         <p className={styles.intro}>{translate(profile.intro)}</p>

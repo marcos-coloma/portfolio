@@ -211,7 +211,24 @@ export function drawTerrain(ctx: Context) {
   })
 }
 
-const strands: Point[][] = [
+// The portrait composition follows the right margin before crossing the horizon.
+export const mobileView = { width: 800, height: 1400 }
+// prettier-ignore
+const mobileStrands: Point[][] = [
+  [[-40,1080],[100,1016],[202,1040],[334,988],[488,1004],[620,937],[730,950],[850,860]],
+  [[-40,953],[98,968],[202,1040],[310,1104],[440,1057],[620,937],[689,733],[820,642]],
+  [[-30,1120],[100,1016],[220,964],[334,988],[485,953],[629,923],[738,789],[849,722]],
+  [[-30,1002],[98,968],[220,964],[374,1056],[488,1004],[629,923],[689,733],[800,615]],
+  [[-40,1066],[95,1096],[202,1040],[334,988],[440,1057],[571,1050],[730,950],[830,912]],
+  [[528,948],[682,805],[777,621],[709,447],[650,334],[731,191],[848,118]],
+  [[861,891],[738,789],[777,621],[838,487],[742,321],[731,191],[660,74],[690,-40]],
+  [[818,723],[689,733],[661,558],[709,447],[742,321],[858,247]],
+  [[519,471],[650,334],[617,228],[731,191],[811,18]],
+  [[891,485],[742,321],[650,334],[602,165],[491,104],[429,-45]],
+  [[837,16],[731,191],[618,276],[650,334],[709,447],[831,508]],
+  [[-35,1196],[95,1096],[234,1091],[334,988],[485,953],[620,937],[847,879]],
+]
+const desktopStrands: Point[][] = [
   [
     [595, 304],
     [706, 254],
@@ -330,7 +347,8 @@ function sample(nodes: Point[], index: number, u: number): Point {
   return [axis(0), axis(1)]
 }
 
-export function drawNetwork(ctx: Context, light: Context) {
+export function drawNetwork(ctx: Context, light: Context, mobile: boolean) {
+  const strands = mobile ? mobileStrands : desktopStrands
   const random = randomSource(4921)
   const seen = new Set<string>()
   const nodes = strands.flat().filter((p) => {

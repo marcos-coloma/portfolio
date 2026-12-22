@@ -71,7 +71,7 @@ Los dos proyectos iniciales se contrastaron con los README de [Web II](https://g
 
 `src/components/scene/HeroScene.tsx` controla el tamaño y la visibilidad. `landscape.ts` traza perfiles de montaña, una malla y curvas interpoladas con nodos en Canvas 2D. La semilla fija mantiene la composición al cambiar el tamaño. Las capas se dibujan al ajustar las dimensiones y CSS anima la posición de la red y la intensidad de las luces. Se limita la densidad de píxeles y se pausa el movimiento fuera de pantalla.
 
-La presentación ocupa al menos una pantalla. Una flecha permite avanzar a la primera sección disponible. La navegación aparece al dejar atrás la mayor parte de la portada. En móvil, el paisaje tiene espacio propio entre la descripción y las áreas de interés. Con movimiento reducido se conserva la escena estática. Si Canvas falla, se mantienen los gradientes y curvas CSS. Para incorporar una escena 3D más adelante, reemplazá el interior de `HeroScene` y conservá su contenedor decorativo, el comportamiento accesible y el diseño móvil.
+La presentación ocupa al menos una pantalla. Una flecha permite avanzar a la primera sección disponible. La navegación aparece al dejar atrás la mayor parte de la portada. Hasta 760 px de ancho, la red sigue el margen derecho y cruza el horizonte sobre las tres áreas de interés, que muestran solo sus iconos y títulos. En tablet vertical, el paisaje tiene espacio propio entre la descripción y las áreas. Con movimiento reducido se conserva la escena estática. Si Canvas falla, se mantienen los gradientes y curvas CSS. Para incorporar una escena 3D más adelante, reemplazá el interior de `HeroScene` y conservá su contenedor decorativo, el comportamiento accesible y el diseño móvil.
 
 ## Rutas y publicación futura
 
