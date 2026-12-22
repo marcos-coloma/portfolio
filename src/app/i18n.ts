@@ -1,0 +1,110 @@
+import i18n from 'i18next'
+import { initReactI18next, useTranslation } from 'react-i18next'
+import type { Language, Text } from '../content/types'
+const es = {
+  skip: 'Saltar al contenido',
+  home: 'Inicio',
+  menu: 'Menú',
+  close: 'Cerrar menú',
+  nav: 'Navegación principal',
+  language: 'Idioma',
+  projects: 'Proyectos',
+  skills: 'Conocimientos',
+  about: 'Sobre mí',
+  experience: 'Experiencia',
+  contact: 'Contacto',
+  featured: 'Proyectos destacados',
+  all: 'Ver todos',
+  areas: 'Áreas de interés',
+  learning: 'En formación',
+  education: 'Formación',
+  student: 'Estudiante de {{degree}}',
+  introduction: 'Soy {{name}}.',
+  back: 'Volver al inicio',
+  backProjects: 'Volver a proyectos',
+  stack: 'Tecnologías',
+  features: 'Funcionalidades',
+  architecture: 'Arquitectura',
+  decisions: 'Decisiones técnicas',
+  repo: 'Ver repositorio',
+  demo: 'Abrir demo',
+  notFound: 'Página no encontrada',
+  missing: 'El enlace no corresponde a una página o proyecto disponible.',
+  contactTitle: 'Hablemos',
+  top: 'Volver arriba',
+  flow: 'Flujo de datos',
+  both: 'se comunica con',
+  to: 'envía a',
+}
+const en: typeof es = {
+  skip: 'Skip to content',
+  home: 'Home',
+  menu: 'Menu',
+  close: 'Close menu',
+  nav: 'Main navigation',
+  language: 'Language',
+  projects: 'Projects',
+  skills: 'Skills',
+  about: 'About me',
+  experience: 'Experience',
+  contact: 'Contact',
+  featured: 'Featured projects',
+  all: 'View all',
+  areas: 'Areas of interest',
+  learning: 'Learning',
+  education: 'Education',
+  student: '{{degree}} student',
+  introduction: 'I’m {{name}}.',
+  back: 'Back home',
+  backProjects: 'Back to projects',
+  stack: 'Technologies',
+  features: 'Features',
+  architecture: 'Architecture',
+  decisions: 'Technical decisions',
+  repo: 'View repository',
+  demo: 'Open demo',
+  notFound: 'Page not found',
+  missing: 'This link doesn’t match any available page or project.',
+  contactTitle: 'Get in touch',
+  top: 'Back to top',
+  flow: 'Data flow',
+  both: 'communicates with',
+  to: 'sends to',
+}
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    resources: { translation: typeof es }
+  }
+}
+const key = 'mc-language'
+function initialLanguage(): Language {
+  try {
+    return localStorage.getItem(key) === 'en' ? 'en' : 'es'
+  } catch {
+    return 'es'
+  }
+}
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language
+  try {
+    localStorage.setItem(key, language)
+  } catch {
+    /* Storage is optional in private browsing. */
+  }
+})
+void i18n.use(initReactI18next).init({
+  resources: { es: { translation: es }, en: { translation: en } },
+  lng: initialLanguage(),
+  fallbackLng: 'es',
+  interpolation: { escapeValue: false },
+})
+export function useCopy() {
+  const { t, i18n } = useTranslation()
+  const lang: Language = i18n.language === 'en' ? 'en' : 'es'
+  return {
+    t,
+    lang,
+    translate: (text: Text) => text[lang],
+    switchLanguage: () => i18n.changeLanguage(lang === 'es' ? 'en' : 'es'),
+  }
+}
