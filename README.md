@@ -1,0 +1,80 @@
+# MC · Portfolio de Marcos Coloma
+
+Portfolio personal bilingüe de desarrollo de software. La portada reúne los proyectos destacados, los conocimientos técnicos, el perfil académico y las formas de contacto. Cada proyecto tiene una página con su arquitectura, sus funcionalidades y las decisiones de implementación.
+
+## Ejecución local
+
+Entorno comprobado en Windows con Node.js 24.11.1 y pnpm 11.12.0. El proyecto usa módulos ES y fija la versión de pnpm en `package.json`.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Abrí la dirección local que muestra Vite en la terminal. Para detener el servidor usá Ctrl+C. Las fuentes Inter, los iconos y el contenido se sirven desde el propio proyecto. Una vez instaladas las dependencias, las páginas se pueden recorrer sin conexión externa. Los enlaces a perfiles y repositorios requieren conexión.
+
+### Datos de contacto
+
+GitHub y LinkedIn están en `src/content/profile.ts`. El correo y el número telefónico se leen de `.env.local`, un archivo ignorado por Git. En una copia nueva, creá ese archivo a partir de `.env.example` y completá solo los campos que quieras mostrar. Reiniciá Vite después de modificarlos.
+
+| Variable | Uso |
+| --- | --- |
+| `VITE_CONTACT_EMAIL` | Dirección visible y enlace de correo |
+| `VITE_CONTACT_PHONE` | Número visible con código de país y enlace de llamada |
+
+**Las variables VITE son públicas para quien accede al sitio.** Al compilar, estos valores quedan incluidos en los archivos de `dist/`. Antes de compartir una compilación, revisá los campos, vaciá los que quieras ocultar y volvé a compilar. Nunca guardes secretos en estas variables. El CV queda oculto hasta configurar `contacts.cv` con una URL o la ruta a un archivo disponible en `public/`.
+
+## Verificación
+
+| Comando | Qué comprueba |
+| --- | --- |
+| `pnpm lint` | ESLint y reglas de React Hooks |
+| `pnpm typecheck` | TypeScript estricto sin emitir archivos |
+| `pnpm test` | Selección y resolución de proyectos, slugs y campos opcionales con Vitest |
+| `pnpm build` | Tipos y compilación estática de producción en `dist/` |
+| `pnpm preview` | Vista local de la última compilación |
+| `pnpm test:e2e` | Navegación, recargas, teclado, idioma, diseño adaptable, Canvas, movimiento y comprobaciones automáticas de accesibilidad |
+
+Ejecutá `pnpm build` antes de `pnpm test:e2e`. Playwright inicia y cierra su propio servidor de vista previa en el puerto 4173. Dejá ese puerto libre. En Windows usa Edge instalado. En otros sistemas usa Chromium de Playwright, que se instala con `pnpm exec playwright install chromium`. Para usarlo también en Windows, definí `$env:PLAYWRIGHT_CHANNEL = 'chromium'` en PowerShell. Las pruebas de navegador esperan el contenido inicial de esta versión. Si reemplazás los dos proyectos o agregás experiencia, actualizá esas expectativas.
+
+## Organización
+
+- `src/main.tsx` configura React Router y sus vistas. El encabezado, el pie, el foco y la restauración de desplazamiento se comparten en `src/components/Layout.tsx`.
+- `src/pages/Home.tsx` compone la portada. `src/pages/Projects.tsx` contiene el catálogo, los detalles y la vista de error.
+- `src/content/` contiene perfil, formación, experiencia, conocimientos, proyectos y tipos. `src/app/sections.ts` determina qué secciones tienen contenido.
+- `src/app/i18n.ts` define las etiquetas de interfaz ES y EN. Cada texto del contenido usa `copy(es, en)` o su alias `t` en proyectos. La preferencia se guarda en `localStorage` bajo `mc-language`. Si el navegador bloquea el almacenamiento, el selector sigue funcionando durante la sesión de la página.
+- `src/styles/globals.css` define fuentes, colores, anchos de contenido, foco y estilos compartidos. Los CSS Modules agrupan los estilos por vista o componente.
+
+## Actualizar el portfolio
+
+### Proyectos
+
+Agregá una entrada a `projects` en `src/content/projects.ts`, siguiendo el tipo `Project` de `types.ts`. Podés duplicar una entrada existente y editar sus campos.
+
+1. Elegí un `slug` único en minúsculas con letras, números y guiones. Se usa en `/projects/:slug`.
+2. Completá título, categoría, resumen y detalle en ambos idiomas. Ordená las tecnologías por relevancia. Las primeras cuatro aparecen en la tarjeta y el conjunto completo en el detalle.
+3. Describí los flujos en `details.flows`. Cada fila contiene una secuencia de nodos. Usá `twoWay: true` para una comunicación bidireccional. Agregá los motivos técnicos en `details.decisions`.
+4. Incluí solo los enlaces comprobados en `links`. La imagen y su texto alternativo bilingüe son opcionales.
+5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Cuando ningún proyecto está destacado, la navegación lleva directamente al catálogo. Un slug desconocido o despublicado muestra la página 404.
+
+El filtrado de proyectos es de presentación. El contenido estático puede terminar en el paquete del navegador incluso si una entrada está oculta. Mantené fuera del código cualquier dato privado.
+
+Los dos proyectos iniciales se contrastaron con los README de [Web II](https://github.com/marcos-coloma/web2-tp2) y [Realtime Collaboration](https://github.com/marcos-coloma/realtime-collaboration). Los diagramas son conceptuales. Las fichas se mantienen a mano y no consultan GitHub al abrir el portfolio.
+
+### Conocimientos, estudios y experiencia
+
+- En `src/content/skills.ts` agregá un grupo con `area` e `items`. Usá `learning: true` para marcar un área en formación. Las tres áreas de la portada se editan en `interests`.
+- En `src/content/profile.ts` editá la biografía y `education`. La primera formación alimenta el subtítulo académico.
+- Para mostrar experiencia, incorporá en `experience` un objeto con `role: copy(...)`, `organization` y `summary: copy(...)`. Cuando el arreglo está vacío también se oculta su enlace en el menú.
+
+### Escena de portada
+
+`src/components/scene/HeroScene.tsx` controla el tamaño y la visibilidad. `landscape.ts` traza perfiles de montaña, una malla y curvas interpoladas con nodos en Canvas 2D. La semilla fija mantiene la composición al cambiar el tamaño. Las capas se dibujan al ajustar las dimensiones y CSS anima la posición de la red y la intensidad de las luces. Se limita la densidad de píxeles y se pausa el movimiento fuera de pantalla.
+
+En móvil, el paisaje tiene espacio propio entre los botones y las áreas. Con movimiento reducido se conserva la escena estática. Si Canvas falla, se mantienen los gradientes y curvas CSS. Para incorporar una escena 3D más adelante, reemplazá el interior de `HeroScene` y conservá su contenedor decorativo, el comportamiento accesible y el diseño móvil.
+
+## Rutas y publicación futura
+
+La SPA usa `/` con anclas, `/projects`, `/projects/:slug` y una vista 404. `vercel.json` prepara la reescritura de rutas de aplicación a `index.html`, excluyendo `/assets/` y rutas con extensión de archivo. La vista 404 la genera React y el servidor estático puede responder HTTP 200. Los títulos y las descripciones cambian en el navegador. Para metadatos por proyecto en el HTML inicial habría que añadir prerenderizado o renderizado en servidor.
+
+Esta versión se desarrolló para revisión local. El comportamiento del alojamiento real queda pendiente de una futura prueba de despliegue.
