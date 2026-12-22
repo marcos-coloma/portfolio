@@ -1,0 +1,171 @@
+.section {
+  margin-top: var(--space);
+}
+.section[id='proyectos'] {
+  margin-top: 0;
+}
+.heading,
+.heading h2 {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: clamp(11px, 1vw, 20px);
+  gap: 12px;
+}
+.heading h2 {
+  gap: clamp(14px, 1.25vw, 24px);
+  font-size: clamp(1.23rem, 1.32vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+.heading h2:before {
+  content: '';
+  flex: none;
+  background: var(--silver);
+  width: clamp(32px, 2.65vw, 52px);
+  height: 3px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 1.8vw, 32px);
+}
+.card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(18px, 1.55vw, 30px);
+  padding: clamp(22px, 1.64vw, 32px) clamp(24px, 2vw, 38px);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: linear-gradient(115deg, var(--surface), #101012);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
+}
+.card:hover {
+  border-color: #74747c;
+  transform: translateY(-3px);
+}
+.card:only-child {
+  grid-column: 1 / -1;
+}
+.card > div {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.icon {
+  width: clamp(32px, 2.5vw, 46px);
+  height: auto;
+  margin-top: 2px;
+  stroke-width: 1.4;
+}
+.arrow {
+  width: 25px;
+  height: 25px;
+  transition: transform 0.22s;
+}
+.card:hover .arrow {
+  transform: translate(2px, -2px);
+}
+.card :is(h2, h3) {
+  font-size: clamp(1.05rem, 1.16vw, 1.3rem);
+  font-weight: 600;
+}
+.card p {
+  color: var(--text);
+  margin: 8px 0 17px;
+  font-size: clamp(0.91rem, 0.95vw, 1.05rem);
+  line-height: 1.5;
+}
+.tags {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tags li {
+  font-size: clamp(0.76rem, 0.77vw, 0.9rem);
+  font-weight: 480;
+  line-height: 1.5;
+  padding: 3px 10px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: #e0e0e6;
+}
+@media (max-width: 1000px) {
+  .card {
+    padding: 20px;
+    gap: 15px;
+  }
+  .arrow {
+    position: absolute;
+    right: 17px;
+    top: 17px;
+  }
+  .card :is(h2, h3) {
+    padding-right: 24px;
+  }
+  .icon {
+    width: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .heading h2 {
+    font-size: 1.14rem;
+    gap: 10px;
+  }
+  .heading h2:before {
+    width: 22px;
+    height: 2px;
+  }
+  .heading a {
+    font-size: 0.86rem;
+    gap: 6px;
+  }
+  .card p {
+    font-size: 0.89rem;
+  }
+}
+@media (max-width: 480px) {
+  .card {
+    display: block;
+  }
+  .card .icon {
+    margin-bottom: 12px;
+  }
+  .heading {
+    gap: 5px;
+  }
+  .heading h2 {
+    font-size: 1.04rem;
+  }
+  .heading a {
+    font-size: 0.8rem;
+  }
+  .heading h2:before {
+    width: 14px;
+  }
+  .heading a svg {
+    width: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .heading h2:before {
+    display: none;
+  }
+  .heading h2 {
+    max-width: 60%;
+  }
+}
