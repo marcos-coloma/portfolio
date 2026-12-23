@@ -15,8 +15,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 06 | Rediseñar diagramas técnicos | Integrada en `develop` | Alta | Alta | 05 | `feat/architecture-diagrams` |
 | 07 | Priorizar conocimientos | Integrada en `develop` | Alta | Media | 03 | `refactor/skills-section` |
 | 08 | Personalizar la biografía | Integrada en `develop` | Media | Media | 07 | `refactor/about-section` |
-| 09 | Adaptar ventanas de poca altura | Verificada en rama | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
-| 10 | Afinar contacto y pie | Pendiente | Media | Baja | 02, 03 | `feat/contact-improvements` |
+| 09 | Adaptar ventanas de poca altura | Integrada en `develop` | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
+| 10 | Afinar contacto y pie | Verificada en rama | Media | Baja | 02, 03 | `feat/contact-improvements` |
 | 11 | Revisar movimiento secundario | Pendiente | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
 | 12 | Auditar y cerrar la v1.1 | Pendiente | Alta | Media | 01 a 11 | `release/v1.1.0` |
 
@@ -145,6 +145,10 @@ Pasaron lint, tipos, compilación, 12 pruebas unitarias y 44 de navegador. En Ed
 - **Alcance.** Distinguir enlaces de perfil, correo y llamada. Evaluar copia del correo con confirmación accesible. Conservar el cierre visual.
 - **Aceptación.** Los datos ausentes se ocultan. Si se añade copia, el usuario puede recuperar el correo aunque el portapapeles esté bloqueado.
 - **Pruebas.** Validar con y sin variables locales, comprobar destinos sin iniciar llamadas ni enviar mensajes, y revisar el pie en páginas cortas y largas.
+
+**Resultado · `de22c8cf47`.** Los perfiles acompañan a «Hablemos». El correo y el teléfono muestran acciones distintas. El botón de copia confirma el resultado en ES y EN. Si el navegador no permite copiar, un campo selecciona la dirección para la copia manual. El pie queda más cerca del paisaje y conserva el retorno al inicio en las páginas largas.
+
+Pasaron lint, tipos, compilación, 13 pruebas unitarias y 46 de navegador. Se revisó el cierre en Edge con ambos idiomas, anchos de 320 a 1903 px y texto al 100 % y al 200 %. Se comprobó la vista sin variables locales en 393 y 1440 px. Se simularon la copia, el rechazo y la ausencia de la API sin modificar el portapapeles del equipo. Se verificaron los destinos sin iniciar llamadas ni enviar correos. La revisión móvil fue emulada.
 
 ### 11 · Movimiento
 

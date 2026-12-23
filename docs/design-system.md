@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 09
+# Sistema de diseño · Etapa 10
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 09](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 10](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -40,7 +40,7 @@ Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` so
 
 - El contenedor mide el 88 % del ancho hasta un máximo de 1490 px. Pasa al 91 % hasta 1100 px y al 89 % hasta 760 px.
 - La portada ocupa como mínimo `100svh`. Puede crecer en pantallas bajas. La flecha de avance tiene un área de 48 × 48 px.
-- Entre secciones, `--gap-section` va de 4 a 9 rem. Proyectos conserva `clamp(54px, 9svh, 110px)` al salir de la portada. El pie usa `--gap-footer` de 64 a 112 px.
+- Entre secciones, `--gap-section` va de 4 a 9 rem. Proyectos conserva `clamp(54px, 9svh, 110px)` al salir de la portada. El pie deja entre 12 y 48 px tras las montañas de inicio. En las demás páginas usa `--gap-footer` de 64 a 112 px.
 - Entre bloques, `--gap-block` va de 1,5 a 2,5 rem. Después del título y entre tarjetas, `--gap-heading` va de 1 a 2 rem. Entre una categoría y su texto, `--gap-text` mide 0,5 rem.
 - La grilla de proyectos usa dos columnas y tarjetas con radio de 16 px. Las fichas tienen un ancho máximo de 1000 px.
 - La cabecera mide entre 68 y 82 px en escritorio y 62 px hasta 760 px. Las anclas reservan su altura y un margen adicional de 26 px para las secciones de contenido.
@@ -92,12 +92,21 @@ La lectura empieza por Backend y sistemas, continúa con Otras competencias y te
 
 Cada grupo tiene un encabezado de nivel 3 y una lista de descripción. El título del primer grupo se destaca en blanco. Hasta 70 rem de ancho, los títulos pasan de la columna lateral a la parte superior de cada grupo. Hasta 47,5 rem, las categorías se apilan en el orden de lectura. Los ejemplos enlazan a fichas publicadas y conservan un área interactiva de al menos 44 px de alto.
 
+## Contacto y pie
+
+GitHub, LinkedIn y el CV opcional llevan una flecha diagonal. El correo y el teléfono muestran la acción y el dato de contacto. Hasta 47,5 rem, los perfiles preceden al correo y al teléfono en una sola columna. Si faltan ambos datos, se conservan los enlaces disponibles.
+
+El botón de 44 × 44 px copia únicamente la dirección de correo. La confirmación dura 2,5 segundos y se anuncia con `role="status"`. Por debajo de 19 rem el botón y la confirmación pasan debajo del enlace. Cuando el navegador impide la copia, un campo de solo lectura recibe el foco y selecciona la dirección para copiarla manualmente.
+
+El pie conserva el copyright en todas las rutas. «Volver arriba» aparece solo si la página permite desplazarse y devuelve el foco al contenido principal.
+
 ## Componentes y comportamiento
 
 | Componente | Responsabilidad |
 | --- | --- |
 | [Layout](../src/components/Layout.tsx) | Idioma, cabecera contextual, menú, restauración del desplazamiento, foco y pie. |
-| [Home](../src/pages/Home.tsx) | Presentación, accesos, áreas de interés, conocimientos, biografía, formación y contacto. |
+| [Home](../src/pages/Home.tsx) | Presentación, áreas de interés, conocimientos, biografía, formación y composición de las secciones. |
+| [Contact](../src/components/Contact.tsx) | Enlaces de perfil, correo, llamada y copia de la dirección. |
 | [Shared](../src/components/Shared.tsx) | Encabezados de sección, tarjetas enlazadas y etiquetas. La tarjeta muestra hasta cuatro tecnologías seleccionadas. |
 | [Projects](../src/pages/Projects.tsx) | Catálogo, fichas técnicas, navegación entre proyectos y vista 404. |
 | [ArchitectureDiagram](../src/components/ArchitectureDiagram.tsx) | Nodos y canales de cada sistema, flechas y descripción textual equivalente. |
@@ -110,6 +119,6 @@ Los iconos de Lucide acompañan texto o controles con nombre accesible. La flech
 
 [motion.ts](../src/components/scene/motion.ts) limita la frecuencia de dibujo. Los límites son 60 cuadros por segundo para la portada en escritorio, 30 en móvil y en el cierre, y 20 para los fondos. Son máximos de diseño. El rendimiento real depende del dispositivo.
 
-La red responde a proximidad, clic y toque breve. Las tres capas de montañas se desplazan con distinta amplitud. El contenido conserva los gestos nativos de desplazamiento. Las entradas de encabezados y tarjetas duran 520 ms y ocurren una vez por montaje. El pie queda estático.
+La red responde a proximidad, clic y toque breve. Las tres capas de montañas se desplazan con distinta amplitud. El contenido conserva los gestos nativos de desplazamiento. Las entradas de encabezados y tarjetas duran 520 ms y ocurren una vez por montaje. Las flechas de los perfiles y del pie se desplazan unos píxeles al recibir el foco o pasar el puntero.
 
 Con movimiento reducido, la escena permanece fija y se desactivan transiciones y animaciones CSS. Los lienzos decorativos quedan fuera del árbol de accesibilidad. El sitio incluye salto al contenido, foco visible de 2 px, cierre del menú con Escape y textos en ES y EN. Al revisar cambios, comprobá el recorrido con teclado, la lectura con fondos activos y las alternativas sin Canvas ni almacenamiento local.
