@@ -1,12 +1,28 @@
 import { describe, it, expect } from 'vitest'
 import { contactLinks, experience } from './profile'
 import { isVisible, projectNavigation } from '../app/sections'
-import { projects, featuredProjects, publishedProjects, findProject } from './projects'
+import { projects, featuredProjects, publishedProjects, findProject, nextProject } from './projects'
 
 describe('publication rules', () => {
   const draft = { ...projects[0], slug: 'draft', published: false, featured: true }
   const other = { ...projects[0], slug: 'other', published: true, featured: false }
   const entries = [draft, other, projects[0]]
+  it('cycles through published projects and skips drafts', () => {
+    const list = [other, draft, projects[0]]
+    expect(nextProject(other.slug, list)).toBe(projects[0])
+    expect(nextProject(projects[0].slug, list)).toBe(other)
+    expect(nextProject(draft.slug, list)).toBeUndefined()
+    expect(nextProject(other.slug, [draft, other])).toBeUndefined()
+    expect(nextProject('missing', [])).toBeUndefined()
+  })
+  it('groups each technology once and includes the technologies shown on cards', () => {
+    for (const project of projects) {
+      const stack = project.details.stack.flatMap(({ items }) => items)
+      expect(new Set(stack).size).toBe(stack.length)
+      expect(stack).toEqual(expect.arrayContaining(project.cardTechnologies))
+      expect(project.cardTechnologies.length).toBeLessThanOrEqual(4)
+    }
+  })
   it('only lists published entries', () => {
     expect(publishedProjects(entries)).toEqual([other, projects[0]])
   })

@@ -118,7 +118,7 @@ export function ProjectList({
                 {highlight && <ArrowUpRight className={styles.arrow} />}
               </Heading>
               <p>{translate(highlight ? highlight.description : project.summary)}</p>
-              <Tags items={project.technologies.slice(0, 4)} />
+              <Tags items={project.cardTechnologies} />
             </div>
             {!highlight && <ArrowUpRight className={styles.arrow} />}
           </Link>

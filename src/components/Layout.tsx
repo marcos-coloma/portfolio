@@ -214,8 +214,12 @@ export function Layout() {
     const origin = previous.current.state
     previous.current = location
     // ScrollRestoration handles the position. Restore focus only to the matching history entry.
-    if (action === 'POP' && origin?.sourceKey !== location.key) return
-    const id = action === 'POP' ? origin.focusId : location.hash.slice(1) || 'main'
+    let id = location.hash.slice(1) || 'main'
+    if (action === 'POP') {
+      if (origin?.previousDetailKey === location.key) id = 'next-project'
+      else if (origin?.sourceKey === location.key) id = origin.focusId
+      else return
+    }
     document.getElementById(id)?.focus({ preventScroll: true })
   }, [action, location])
   return (

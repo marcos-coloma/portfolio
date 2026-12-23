@@ -153,10 +153,75 @@ test('return from a catalog detail preserves keyboard focus and scroll after goi
 })
 test('direct project links have a safe catalog destination without history', async ({ page }) => {
   await page.goto('/projects/web2-api')
+  await page.getByRole('link', { name: /Siguiente proyecto/ }).click()
+  await expect(page).toHaveURL('/projects/realtime-collaboration')
   await page.getByRole('link', { name: 'Ver catálogo' }).last().click()
   await expect(page).toHaveURL(/\/projects$/)
   await expect(page.locator('main')).toBeFocused()
 })
+test('details lead with the main decision and group tools in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  for (const [slug, repo, decision] of [
+    ['web2-api', 'web2-tp2', /ambas listas|both lists/i],
+    ['realtime-collaboration', 'realtime-collaboration', /WebSocket.*SSE/],
+  ] as const) {
+    await page.goto('/projects/' + slug)
+    const article = page.locator('article')
+    for (const lang of ['es', 'en']) {
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await page.evaluate(() => document.fonts.ready)
+      const lead = article.locator('h2').first()
+      await expect(lead).toHaveText(decision)
+      await expect(lead).toBeInViewport({ ratio: 1 })
+      await expect(article.locator('section p').first()).toBeInViewport({ ratio: 1 })
+      const levels = await article
+        .getByRole('heading')
+        .evaluateAll((headings) => headings.map((h) => Number(h.tagName.slice(1))))
+      expect(levels[0]).toBe(1)
+      expect(levels.slice(1).every((level, i) => level > 1 && level <= levels[i] + 1)).toBe(true)
+      await expect(article.locator('dt')).toHaveCount(4)
+      await expect(article.getByRole('link', { name: /repo/i })).toHaveAttribute(
+        'href',
+        'https://github.com/marcos-coloma/' + repo,
+      )
+      await expect(article.getByRole('link', { name: /demo/i })).toHaveCount(0)
+      await page.getByRole('button', { name: /ES\/EN/ }).click()
+    }
+  }
+})
+for (const list of ['/', '/projects']) {
+  test('returning after switching projects restores the card on ' + list, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 393, height: 852 })
+    await page.goto(list)
+    if (list === '/') {
+      await page.locator('#inicio a').click()
+      await expect(page.locator('#proyectos')).toBeFocused()
+    }
+    const card = page.locator('#project-web2-api')
+    await card.focus()
+    const scroll = await page.evaluate(() => scrollY)
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/projects/web2-api')
+    const next = page.getByRole('link', { name: /Siguiente proyecto/ })
+    await next.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/projects/realtime-collaboration')
+    await expect(page.locator('main')).toBeFocused()
+    await expect(page.locator('h1')).toBeInViewport()
+    await page.goBack()
+    await expect(page).toHaveURL('/projects/web2-api')
+    await expect(next).toBeFocused()
+    await page.goForward()
+    await expect(page).toHaveURL('/projects/realtime-collaboration')
+    await page
+      .getByRole('link', { name: list === '/' ? 'Volver a proyectos' : 'Volver al catálogo' })
+      .first()
+      .click()
+    await expect(card).toBeFocused()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0)
+  })
+}
 test('mobile menu anchors and returning from the bottom of a project', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 })
   await page.goto('/')

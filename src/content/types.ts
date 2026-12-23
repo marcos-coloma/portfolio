@@ -4,6 +4,11 @@ export function copy(es: string, en: string): Text {
   return { es, en }
 }
 
+interface Decision {
+  title: Text
+  body: Text
+}
+
 export interface Project {
   slug: string
   published: boolean
@@ -13,14 +18,15 @@ export interface Project {
   category: Text
   summary: Text
   highlight?: { illustration: string; description: Text }
-  technologies: string[]
+  cardTechnologies: string[]
   links: { repository?: string; demo?: string }
   image?: { src: string; alt: Text }
   details: {
     context: Text
+    stack: { group: Text; items: string[] }[]
     features: Text[]
     architecture: Text
     flows: { nodes: Text[]; twoWay?: boolean }[]
-    decisions: { title: Text; body: Text }[]
+    decisions: [Decision, ...Decision[]]
   }
 }

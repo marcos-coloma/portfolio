@@ -22,26 +22,25 @@ export const projects: Project[] = [
         'Anyone can browse the catalog. Before changing a favorites list, the API checks who owns it and which role the user has.',
       ),
     },
-    technologies: [
-      'Java',
-      'Spring Boot',
-      'PostgreSQL',
-      'JWT',
-      'Spring Data JPA',
-      'Flyway',
-      'Spring Security',
-      'BCrypt',
-      'JUnit',
-      'Testcontainers',
-      'Maven',
-      'GitHub Actions',
-    ],
+    cardTechnologies: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT'],
     links: { repository: 'https://github.com/marcos-coloma/web2-tp2' },
     details: {
       context: t(
-        'En Web II, el proyecto empezó con una consulta a un catálogo externo. A medida que se incorporaron favoritos, listas y cuentas de usuario, surgió una pregunta clave. ¿Quién puede consultar o modificar cada lista?',
-        'This Web II project started with a query to an external catalog. Adding favorites, lists and user accounts raised a key question. Who can view or change each list?',
+        'Cualquiera puede consultar el catálogo. ¿Cómo evitar que alguien mueva favoritos a una lista ajena?',
+        'Anyone can browse the catalog. How do you prevent someone from moving favorites into another user’s list?',
       ),
+      stack: [
+        { group: label('API REST'), items: ['Java', 'Spring Boot'] },
+        { group: t('Seguridad', 'Security'), items: ['Spring Security', 'JWT', 'BCrypt'] },
+        {
+          group: t('Persistencia', 'Persistence'),
+          items: ['PostgreSQL', 'Spring Data JPA', 'Flyway'],
+        },
+        {
+          group: t('Pruebas e integración', 'Testing and CI'),
+          items: ['JUnit', 'Testcontainers', 'Maven', 'GitHub Actions'],
+        },
+      ],
       features: [
         t(
           'Consultar el catálogo de DummyJSON sin iniciar sesión.',
@@ -77,10 +76,17 @@ export const projects: Project[] = [
       ],
       decisions: [
         {
-          title: t('Permisos en los servicios', 'Permissions in the service layer'),
+          title: t('Permisos en ambas listas', 'Checking access to both lists'),
           body: t(
-            'El token identifica al usuario. Antes de modificar una lista, el servicio comprueba el propietario y el rol. Así, todos los puntos de entrada aplican la misma regla.',
-            'The token identifies the user. Before changing a list, the service checks ownership and role. This keeps the rule consistent across entry points.',
+            'El JWT identifica al usuario. Antes de mover un favorito, el servicio comprueba que sea dueño de las listas de origen y destino o que tenga el rol de administrador.',
+            'The JWT identifies the user. Before moving a favorite, the service checks that the user owns both the source and destination lists or has the administrator role.',
+          ),
+        },
+        {
+          title: t('Autorización centralizada', 'Centralized authorization'),
+          body: t(
+            'Consultar una lista, ver sus favoritos y eliminarla requieren el mismo permiso. Al concentrar la regla en el servicio de listas, cada controlador puede delegar esa comprobación.',
+            'Reading a list, viewing its favorites and deleting it all require the same permission. Keeping the rule in the list service lets every controller delegate that check.',
           ),
         },
         {
@@ -118,24 +124,22 @@ export const projects: Project[] = [
         'Participants suggest products and vote over WebSocket. A second screen receives live ranking updates via SSE.',
       ),
     },
-    technologies: [
-      'Node.js',
-      'TypeScript',
-      'WebSocket',
-      'SSE',
-      'Express',
-      'React',
-      'Vite',
-      'Vitest',
-      'pnpm',
-      'GitHub Actions',
-    ],
+    cardTechnologies: ['Node.js', 'TypeScript', 'WebSocket', 'SSE'],
     links: { repository: 'https://github.com/marcos-coloma/realtime-collaboration' },
     details: {
       context: t(
-        'En este trabajo de programación asíncrona, varias personas arman una lista de productos y votan al mismo tiempo. Una segunda pantalla muestra el ranking en vivo. El desafío es mantener ambas vistas sincronizadas aunque las consultas al catálogo tarden o fallen.',
-        'In this asynchronous programming assignment, participants build a product list and vote at the same time. A second screen displays the live ranking. The challenge is keeping both views in sync when catalog requests are slow or fail.',
+        'Varias personas proponen productos y votan a la vez. ¿Cómo mantener el ranking de una segunda pantalla sincronizado con cada voto?',
+        'Several people suggest products and vote at the same time. How can a second screen keep the ranking in sync with every vote?',
       ),
+      stack: [
+        { group: t('Servidor', 'Server'), items: ['Node.js', 'TypeScript', 'Express'] },
+        { group: t('Tiempo real', 'Real time'), items: ['WebSocket', 'SSE'] },
+        { group: t('Interfaz', 'Interface'), items: ['React', 'Vite'] },
+        {
+          group: t('Pruebas e integración', 'Testing and CI'),
+          items: ['Vitest', 'pnpm', 'GitHub Actions'],
+        },
+      ],
       features: [
         t(
           'Entrar con un nombre único y ver quién está conectado.',
@@ -174,24 +178,34 @@ export const projects: Project[] = [
       ],
       decisions: [
         {
-          title: t('Dos canales para dos usos', 'Two channels for two use cases'),
+          title: t(
+            'WebSocket para votar, SSE para el ranking',
+            'WebSocket for voting, SSE for the ranking',
+          ),
           body: t(
-            'Los participantes envían propuestas y reciben cambios por WebSocket. La pantalla de ranking solo recibe actualizaciones, por lo que basta un flujo unidireccional mediante SSE.',
-            'Participants submit proposals and receive updates over WebSocket. The ranking screen only receives updates, so a one-way SSE stream is enough.',
+            'Los participantes envían votos y reciben cambios por WebSocket. La pantalla del ranking solo necesita escuchar al servidor, que le envía las posiciones actualizadas mediante Server-Sent Events (SSE).',
+            'Participants send votes and receive updates over WebSocket. The ranking screen only needs to listen, so the server streams the latest standings to it using Server-Sent Events (SSE).',
           ),
         },
         {
           title: t('Fallos parciales', 'Partial failures'),
           body: t(
-            'Las consultas a DummyJSON tienen un tiempo límite. Si una falla, se puede informar el problema y conservar las propuestas que sí llegaron.',
-            'DummyJSON requests have a timeout. If one fails, the app can report the problem and keep the successful proposals.',
+            'El servidor consulta los productos en paralelo. Si una consulta supera el tiempo límite, informa qué producto falló y conserva los que pudo agregar.',
+            'The server looks up products in parallel. If a request times out, it reports which product failed and keeps the ones it added successfully.',
+          ),
+        },
+        {
+          title: t('Propuestas simultáneas', 'Concurrent proposals'),
+          body: t(
+            'El servidor registra los identificadores que está consultando. Si dos personas proponen el mismo producto a la vez, la segunda recibe un aviso de duplicado.',
+            'The server tracks product IDs while requests are in flight. If two people suggest the same product at once, the second person gets a duplicate warning.',
           ),
         },
         {
           title: t('Duración de la sesión', 'Session lifetime'),
           body: t(
-            'El estado en memoria simplifica las votaciones en una sesión compartida. Al reiniciar el servidor se pierden los votos y las propuestas. Una reconexión tampoco recupera la identidad anterior.',
-            'In-memory state simplifies voting in a shared session. Restarting the server clears votes and proposals. Reconnecting does not restore the previous identity.',
+            'Los votos se conservan si alguien se desconecta, pero al volver recibe una identidad nueva. El estado vive en memoria y se pierde al reiniciar el servidor.',
+            'Votes survive a disconnect, but participants get a new identity when they rejoin. The server keeps the session in memory, so a restart clears it.',
           ),
         },
       ],
@@ -206,4 +220,10 @@ export function featuredProjects(entries: Project[]) {
 }
 export function findProject(slug: string | undefined, entries = projects) {
   return publishedProjects(entries).find((project) => project.slug === slug)
+}
+export function nextProject(slug: string, entries = projects) {
+  const visible = publishedProjects(entries)
+  const index = visible.findIndex((project) => project.slug === slug)
+  if (index < 0 || visible.length < 2) return undefined
+  return visible[(index + 1) % visible.length]
 }
