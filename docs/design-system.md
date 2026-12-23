@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 04
+# Sistema de diseño · Etapa 05
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala y las tarjetas de las [etapas 03 y 04](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala, las tarjetas y las fichas de las [etapas 03 a 05](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -69,13 +69,21 @@ Con dos destacados en escritorio, las ilustraciones van sobre el texto y las tec
 
 La tarjeta completa es un enlace. Su nombre accesible incluye el título, la descripción y las tecnologías visibles. La ilustración lleva texto alternativo vacío porque repite la información escrita. El foco visible y la flecha identifican el destino durante la navegación con teclado.
 
+## Fichas de proyecto
+
+La primera fila reúne el retorno y los enlaces disponibles al repositorio o a la demo. La categoría y el título identifican el proyecto. El texto de apertura plantea el problema y el primer encabezado de segundo nivel presenta la decisión principal. Si hay una ilustración del destacado, aparece al lado de la respuesta y pasa debajo en anchos de hasta 42 rem.
+
+Las decisiones restantes relacionan cada título con su explicación. Las funcionalidades y las tecnologías se muestran en paralelo y se apilan hasta 53,125 rem. Los grupos de tecnologías usan una lista de descripción que pasa a una columna cuando su contenedor mide menos de 26 rem.
+
+La arquitectura cierra el contenido técnico. El enlace al siguiente proyecto identifica el destino por su título. El botón Atrás del navegador vuelve a la ficha anterior y recupera el foco del enlace utilizado. El retorno a la lista lleva a la tarjeta original.
+
 ## Componentes y comportamiento
 
 | Componente | Responsabilidad |
 | --- | --- |
 | [Layout](../src/components/Layout.tsx) | Idioma, cabecera contextual, menú, restauración del desplazamiento, foco y pie. |
 | [Home](../src/pages/Home.tsx) | Presentación, accesos, áreas de interés, conocimientos, biografía, formación y contacto. |
-| [Shared](../src/components/Shared.tsx) | Encabezados de sección, tarjetas enlazadas y etiquetas. Las cuatro primeras tecnologías aparecen en la tarjeta. |
+| [Shared](../src/components/Shared.tsx) | Encabezados de sección, tarjetas enlazadas y etiquetas. La tarjeta muestra hasta cuatro tecnologías seleccionadas. |
 | [Projects](../src/pages/Projects.tsx) | Catálogo, fichas técnicas, diagramas direccionales y vista 404. |
 | [HeroScene](../src/components/scene/HeroScene.tsx) | Dos superficies Canvas 2D para el terreno y la red. |
 | [Ambient](../src/components/scene/Ambient.tsx) y [ClosingLandscape](../src/components/scene/ClosingLandscape.tsx) | Curvas y conexiones laterales en las secciones, paisaje invertido en el cierre. |

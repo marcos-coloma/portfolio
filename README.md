@@ -61,8 +61,8 @@ Ejecutá `pnpm build` antes de `pnpm test:e2e`. Playwright inicia y cierra su pr
 Agregá una entrada a `projects` en `src/content/projects.ts`, siguiendo el tipo `Project` de `types.ts`. Podés duplicar una entrada existente y editar sus campos.
 
 1. Elegí un `slug` único en minúsculas con letras, números y guiones. Se usa en `/projects/:slug`.
-2. Completá título, categoría, resumen y detalle en ambos idiomas. Ordená las tecnologías por relevancia. Las primeras cuatro aparecen en la tarjeta y el conjunto completo en el detalle.
-3. Describí los flujos en `details.flows`. Cada fila contiene una secuencia de nodos. Usá `twoWay: true` para una comunicación bidireccional. Agregá los motivos técnicos en `details.decisions`.
+2. Completá título, categoría, resumen y detalle en ambos idiomas. Elegí hasta cuatro tecnologías para `cardTechnologies`. En `details.stack`, agrupá todas las tecnologías por función e incluí las de la tarjeta. Cada grupo tiene un nombre bilingüe en `group` y una lista de herramientas en `items`.
+3. Planteá el problema en `details.context`. La primera entrada de `details.decisions` es obligatoria y explica la solución al comienzo de la ficha. Usá las siguientes para explicar otras decisiones, sus motivos y las limitaciones reales. En `details.flows`, cada fila describe una secuencia de nodos. Usá `twoWay: true` para una comunicación bidireccional.
 4. Incluí solo los enlaces comprobados en `links`. La imagen y su texto alternativo bilingüe son opcionales.
 5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Un slug desconocido o despublicado muestra la página 404.
 
@@ -77,7 +77,7 @@ La selección de [proyectos](src/app/sections.ts) determina qué accesos se mues
 | Ninguno destacado | Se omite la sección | `/projects` |
 | Ninguno publicado | Se omite la sección | Se omite el enlace |
 
-Al volver desde una ficha abierta en el sitio, el historial recupera la lista, la posición y el foco de la tarjeta original. Si se abre la ficha por URL o en otra pestaña, «Ver catálogo» ofrece una salida directa a `/projects`. La cabecera conserva «Inicio» y el pie ofrece «Volver arriba» cuando el contenido supera la altura de la ventana.
+«Siguiente proyecto» recorre los publicados en el orden de `projects` y vuelve al primero después del último. Se oculta cuando solo hay uno. Al volver desde una ficha abierta en el sitio, el historial recupera la lista, la posición y el foco de la tarjeta original, incluso después de recorrer otras fichas. Si se abre la ficha por URL o en otra pestaña, «Ver catálogo» ofrece una salida directa a `/projects`. La cabecera conserva «Inicio» y el pie ofrece «Volver arriba» cuando el contenido supera la altura de la ventana.
 
 El filtrado de proyectos es de presentación. El contenido estático puede terminar en el paquete del navegador incluso si una entrada está oculta. Mantené fuera del código cualquier dato privado.
 

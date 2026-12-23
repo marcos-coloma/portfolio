@@ -10,8 +10,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 01 | Pausar dibujos innecesarios | Integrada en `develop` | Alta | Baja | 00 | `fix/canvas-performance` |
 | 02 | Simplificar navegación y retornos | Integrada en `develop` | Alta | Baja | 00 | `fix/navigation-consistency` |
 | 03 | Unificar tipografía y espacios | Integrada en `develop` | Alta | Media | 00 | `refactor/design-system` |
-| 04 | Diferenciar proyectos destacados | Verificada en rama | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
-| 05 | Mejorar lectura de fichas | Pendiente | Muy alta | Alta | 04 | `feat/project-details` |
+| 04 | Diferenciar proyectos destacados | Integrada en `develop` | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
+| 05 | Mejorar lectura de fichas | Verificada en rama | Muy alta | Alta | 04 | `feat/project-details` |
 | 06 | Rediseñar diagramas técnicos | Pendiente | Alta | Alta | 05 | `feat/architecture-diagrams` |
 | 07 | Priorizar conocimientos | Pendiente | Alta | Media | 03 | `refactor/skills-section` |
 | 08 | Personalizar la biografía | Pendiente | Media | Media | 07 | `refactor/about-section` |
@@ -91,6 +91,12 @@ Pasaron lint, tipos, compilación, 10 pruebas unitarias y 34 de navegador. En Ed
 - **Alcance.** A4. Ordenar problema, solución y decisiones, agrupar tecnologías por función y revisar los enlaces entre proyectos.
 - **Aceptación.** Cada ficha permite localizar la principal decisión técnica al comienzo de la lectura. Los contenidos, enlaces y limitaciones se pueden contrastar con el proyecto.
 - **Pruebas.** Abrir las dos rutas directamente y desde inicio. Revisar enlaces opcionales, idioma, orden de encabezados, 404 y retorno.
+
+**Resultado · `21ac408b0b`.** En 393 × 852 la primera decisión técnica de Realtime Collaboration comienza a 396 px del inicio. En la etapa anterior, el bloque de decisiones comenzaba a 2084 px. En la API pasó de 1986 a 405 px. Las dos respuestas entran completas en la primera pantalla en ES y EN. Las fichas ahora agrupan las tecnologías por función. La altura móvil total aumentó de 2890 a 3186 px en Realtime y de 2740 a 3080 px en la API. El diagrama conserva el formato de la etapa 04 hasta la revisión de arquitectura.
+
+Se contrastaron los permisos de origen y destino con `ListaServiceImpl` y el README de Web II. Para Realtime se revisaron el README, `ProductService` y las decisiones funcionales sobre desconexión, reconexión y fallos parciales. «Siguiente proyecto» conserva la ruta de vuelta a la tarjeta original.
+
+Pasaron lint, tipos, compilación, 12 pruebas unitarias y 37 de navegador. Se comprobaron los dos idiomas, la jerarquía de encabezados, el acceso directo, el foco, el historial, las rutas 404 y el regreso al inicio y al catálogo. En Edge se revisaron ambas fichas en 12 anchos de 320 a 1440 px con fuente raíz al 100 %, 125 % y 200 %. Las combinaciones de enlaces opcionales y el caso de un único proyecto publicado se probaron con datos temporales. La revisión móvil se hizo con emulación.
 
 ### 06 · Arquitectura
 
