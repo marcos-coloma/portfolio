@@ -9,10 +9,16 @@ export const profile = {
     'Me enfoco en backend y sistemas. Quiero profundizar en seguridad informática e inteligencia artificial.',
     'I focus on backend development and systems. I’d like to deepen my knowledge of cybersecurity and artificial intelligence.',
   ),
-  bio: copy(
-    'Me interesa entender qué pasa detrás de una interfaz. Cuando trabajo en una API, pienso en cómo organizar los datos y dónde aplicar las reglas de negocio. En sistemas en tiempo real, me interesa cómo mantener sincronizadas varias pantallas cuando cambia el estado compartido.',
-    'I’m curious about what happens behind an interface. When building an API, I think about how to organize data and where business rules belong. In real-time systems, I’m interested in keeping multiple screens in sync as shared state changes.',
-  ),
+  bio: [
+    copy(
+      'Me interesa el desarrollo de software, especialmente el backend y los sistemas. Me gusta entender lo que construyo y encontrar formas de mejorarlo.',
+      'I’m interested in software development, especially backend services and systems. I like understanding what I build and finding ways to improve it.',
+    ),
+    copy(
+      'Estoy terminando mi carrera y busco una oportunidad para aplicar mis conocimientos en proyectos reales.',
+      'I’m finishing my degree and looking for an opportunity to put what I’ve learned into practice on real-world projects.',
+    ),
+  ],
 }
 export const fullName = profile.firstName + ' ' + profile.lastName
 export const education = [

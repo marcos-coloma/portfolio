@@ -166,17 +166,22 @@ export function Home() {
         {isVisible('about') && (
           <Section id="sobre-mi" title={t('about')}>
             <div className={styles.about}>
-              <div>
-                <p>
-                  <strong>{t('introduction', { name: fullName })}</strong> {translate(profile.bio)}
-                </p>
-                {profile.location && (
-                  <p className={styles.location}>
-                    <MapPin />
-                    {profile.location}
-                  </p>
-                )}
-              </div>
+              {(profile.bio.length > 0 || profile.location) && (
+                <div>
+                  {profile.bio.map((paragraph, index) => (
+                    <p className={styles.bio} key={paragraph.es}>
+                      {index === 0 && <strong>{t('introduction', { name: fullName })} </strong>}
+                      {translate(paragraph)}
+                    </p>
+                  ))}
+                  {profile.location && (
+                    <p className={styles.location}>
+                      <MapPin />
+                      {profile.location}
+                    </p>
+                  )}
+                </div>
+              )}
               {education.length > 0 && (
                 <div className={styles.education}>
                   <h3>
