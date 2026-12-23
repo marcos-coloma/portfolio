@@ -476,8 +476,9 @@ test('skills distinguish the main focus from future interests in both languages'
     'Inteligencia artificial',
   ])
   await expect(section).not.toContainText('En formación')
-  await expect(page.locator('#inicio')).toContainText('Quiero profundizar')
+  await expect(page.locator('#inicio')).toContainText('Me especializo en el desarrollo backend')
   await page.getByRole('button', { name: /ES\/EN/ }).click()
+  await expect(page.locator('#inicio')).toContainText('I specialize in backend development')
   await expect(groups).toHaveText(['Backend and systems', 'Supporting skills', 'Areas of interest'])
   await expect(interests.locator('dt')).toHaveText(['Cybersecurity', 'Artificial intelligence'])
   await expect(section.getByText('Learning', { exact: true })).toHaveCount(0)
@@ -611,11 +612,7 @@ for (const [width, height] of [
     const header = await page.locator('header').evaluate((el) => el.getBoundingClientRect().height)
     await page.evaluate((top) => scrollTo(0, top), bottom - header - 36)
     await expectPlaying()
-    // On mobile the header only mounts once the hero's trailing interests also scroll up.
-    await page.evaluate(
-      (top) => scrollTo(0, top),
-      Math.ceil(bottom - (width === 393 ? 40 : header)),
-    )
+    await page.evaluate((top) => scrollTo(0, top), Math.ceil(bottom - header))
     await expectPaused()
     await page.getByRole('link', { name: 'Inicio', exact: true }).click()
     await expectPlaying()
@@ -758,39 +755,21 @@ for (const [width, height] of [
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
         await page.evaluate(() => document.fonts.ready)
         if (path === '/') {
-          expect(
-            await page.locator('#inicio').evaluate((el) => el.clientHeight),
-          ).toBeGreaterThanOrEqual(height)
+          const hero = page.locator('#inicio')
+          await expect(hero.locator('ul, li, .button')).toHaveCount(0)
           await expect(page.locator('#proyectos')).not.toBeInViewport()
-          await expect(page.locator('#inicio .button')).toHaveCount(0)
-          const interests = page.locator('#inicio li')
-          await expect(interests).toHaveCount(3)
-          const row = await interests.evaluateAll((items) =>
-            items.map((item) => item.getBoundingClientRect().top),
-          )
-          expect(new Set(row).size).toBe(1)
-          const shortLandscape = width > height && height <= 540
-          await expect(page.locator('#inicio li p:visible')).toHaveCount(
-            width <= 760 || shortLandscape ? 0 : 3,
-          )
-          if (width <= 760 || shortLandscape) {
-            await expect(page.locator('#inicio li h2:visible')).toHaveCount(3)
-            const scene = page.locator('#inicio canvas').first()
-            await expect(scene).toHaveCSS('position', 'absolute')
+          expect(await hero.evaluate((el) => el.clientHeight)).toBe(height)
+          const cue = hero.getByRole('link')
+          await expect(cue).toBeInViewport({ ratio: 1 })
+          const intro = await hero.locator('p').last().boundingBox()
+          const arrow = await cue.boundingBox()
+          expect(intro!.y + intro!.height).toBeLessThan(arrow!.y)
+          const scene = hero.locator('canvas').first()
+          await expect(scene).toBeInViewport()
+          if (width <= 760 || width > height) {
             const bounds = await scene.boundingBox()
             expect(bounds!.y).toBe(0)
-            if (shortLandscape) {
-              expect(bounds!.height).toBe(height)
-              const cue = page.locator('#inicio a')
-              await expect(cue).toBeInViewport({ ratio: 1 })
-              const arrow = await cue.boundingBox()
-              for (const title of await interests.locator('h2').all()) {
-                const box = await title.boundingBox()
-                expect(box!.y + box!.height).toBeLessThanOrEqual(arrow!.y)
-              }
-            } else {
-              expect(bounds!.height).toBeLessThan(row[0] + 5)
-            }
+            expect(bounds!.height).toBe(height)
           }
         }
         const overflow = await page.evaluate(

@@ -8,10 +8,10 @@
   flex-direction: column;
   justify-content: center;
   min-height: 100svh;
-  padding-block: max(70px, 9svh) max(128px, 23svh);
+  padding-block: max(70px, 10svh) max(128px, 26svh);
 }
 .content h1 {
-  font-size: clamp(4.3rem, 5.65vw, 6.45rem);
+  font-size: clamp(4.3rem, 6.15vw, 7rem);
   letter-spacing: -0.043em;
   line-height: 1.06;
   font-weight: 690;
@@ -55,7 +55,7 @@
   border-left: 3px solid var(--silver);
   padding-left: 1.15em;
   max-width: 27em;
-  text-wrap: pretty;
+  text-wrap: balance;
   margin-top: clamp(30px, 5svh, 64px);
 }
 .scrollCue {
@@ -72,6 +72,7 @@
 }
 .scrollCue svg {
   stroke-width: 1.4;
+  filter: drop-shadow(0 1px 3px var(--bg));
   transition: transform var(--feedback);
 }
 .scrollCue:is(:hover, :focus-visible) {
@@ -79,7 +80,7 @@
   background-color: #ffffff0d;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .content > :where(h1, p, .interests) {
+  .content > :where(h1, p) {
     transition:
       opacity var(--entrance),
       translate var(--entrance);
@@ -91,71 +92,15 @@
   .intro {
     transition-delay: 120ms;
   }
-  .interests {
-    transition-delay: 180ms;
-  }
   @starting-style {
-    .content > :where(h1, p, .interests) {
-      opacity: 0.68;
-    }
     .content > :where(h1, p) {
+      opacity: 0.68;
       translate: 0 min(8px, 1svh);
     }
   }
   .scrollCue:is(:hover, :focus-visible) svg {
     transform: translateY(2px);
   }
-}
-.interests {
-  display: flex;
-  margin-top: clamp(54px, 10svh, 132px);
-  width: max-content;
-  max-width: 100%;
-}
-.interests li {
-  position: relative;
-  padding-inline: clamp(24px, 2.7vw, 53px);
-}
-.interests li:first-child {
-  padding-left: 0;
-}
-.interests li:last-child {
-  padding-right: 0;
-}
-.interests li + li:before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 30%;
-  bottom: 0;
-  width: 1px;
-  background: #505057;
-}
-.interests svg {
-  width: clamp(27px, 1.96vw, 36px);
-  height: auto;
-  display: block;
-  margin-bottom: clamp(12px, 1.6svh, 20px);
-  stroke-width: 1.55;
-}
-.interests h2 {
-  font-size: clamp(1rem, 1.1vw, 1.26rem);
-  letter-spacing: -0.015em;
-  font-weight: 560;
-}
-.interests p {
-  margin-top: 9px;
-  font-size: clamp(0.85rem, 0.92vw, 1rem);
-  line-height: 1.5;
-  color: #dfdfe6;
-  max-width: 12em;
-  text-wrap: balance;
-}
-.interests li:first-child p {
-  max-width: 8.9em;
-}
-.interests li:nth-child(2) p {
-  max-width: 10em;
 }
 .sections {
   position: relative;
@@ -303,24 +248,18 @@
 }
 @media (min-width: 1201px) and (min-aspect-ratio: 17/10) {
   .content h1 {
-    font-size: clamp(4.2rem, 9.2svh, 6.45rem);
+    font-size: clamp(4.2rem, 9.9svh, 7rem);
   }
 }
 @media (max-width: 1200px) {
   .content h1 {
-    font-size: clamp(3.4rem, 5.6vw, 4.4rem);
+    font-size: clamp(3.4rem, 5.95vw, 4.5rem);
   }
   .intro {
     max-width: 26.5em;
   }
-  .interests li {
-    padding-inline: 20px;
-  }
 }
 @media (max-width: 980px) {
-  .interests li {
-    padding-inline: 16px;
-  }
   .student {
     max-width: 435px;
   }
@@ -332,6 +271,9 @@
   .content {
     padding-block: max(68px, 8svh) max(84px, 10svh);
   }
+  .content h1 {
+    font-size: clamp(3.4rem, 7.7vw, 6.45rem);
+  }
   .student,
   .intro {
     max-width: 32em;
@@ -339,19 +281,10 @@
   .intro {
     margin-block: 3svh 12px;
   }
-  .interests {
-    margin-top: 3svh;
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 @media (max-width: 760px) {
-  .hero {
-    --interest-inset: clamp(68px, 10svh, 100px);
-  }
   .content {
-    padding-block: clamp(62px, 9svh, 106px) var(--interest-inset);
-    justify-content: flex-start;
+    padding-block: max(64px, 9svh) max(168px, 37svh);
   }
   .content h1 {
     font-size: clamp(3.2rem, min(18vw, 8.6svh), 5.5rem);
@@ -386,13 +319,12 @@
     color: var(--muted);
   }
   .intro {
-    margin-block: clamp(20px, 3.4svh, 38px) max(182px, 22svh);
+    margin-top: clamp(20px, 3.4svh, 38px);
     font-size: clamp(0.93rem, 4.05vw, 1.1rem);
     line-height: 1.5;
     padding-left: 14px;
     border-width: 2px;
     max-width: 21.5em;
-    text-wrap: balance;
     text-shadow: 0 1px 5px var(--bg);
     position: relative;
   }
@@ -404,36 +336,6 @@
     inset: -26px -5vw -22px -5vw;
     background: linear-gradient(90deg, var(--bg) 10%, #0a0a0cea 84%, transparent);
     mask-image: linear-gradient(transparent, black 25% 79%, transparent);
-  }
-}
-@media (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
-  .interests {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: auto;
-    width: 100%;
-    text-align: center;
-  }
-  .interests li {
-    padding-inline: 0;
-  }
-  .interests li + li:before {
-    top: 8%;
-    bottom: 8%;
-    background: linear-gradient(transparent, #505057 40% 60%, transparent);
-  }
-  .interests svg {
-    margin: 0 auto 10px;
-    width: clamp(24px, 6.8vw, 32px);
-  }
-  .interests h2 {
-    font-size: clamp(0.79rem, 3.52vw, 0.96rem);
-    line-height: 1.3;
-    text-wrap: balance;
-    letter-spacing: -0.02em;
-  }
-  .interests p {
-    display: none;
   }
 }
 @container (width <= 70rem) {
@@ -452,28 +354,8 @@
   }
 }
 @container (width < 15rem) {
-  .content {
-    --interest-height: 7.25rem;
-  }
   .content h1 {
     font-size: 21cqi;
-  }
-  .interests {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(3, 1fr);
-    min-height: var(--interest-height);
-    text-align: left;
-  }
-  .interests li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .interests li + li:before {
-    display: none;
-  }
-  .interests svg {
-    margin: 0;
   }
 }
 @media (max-width: 760px) and (max-height: 720px) {
@@ -491,6 +373,11 @@
     margin-top: 18px;
   }
 }
+@media (max-height: 540px) and (orientation: portrait) {
+  .content {
+    padding-block-end: 32svh;
+  }
+}
 @media (orientation: landscape) and (min-width: 761px) and (541px <= height <= 680px) {
   .content {
     padding-block: 6svh 14svh;
@@ -498,18 +385,17 @@
   .intro {
     margin-top: 3svh;
   }
-  .interests {
-    margin-top: 6svh;
-  }
 }
-@media (orientation: landscape) and (min-width: 500px) and (max-height: 540px) {
+@media (orientation: landscape) and (min-width: 440px) and ((max-height: 540px) or (max-width: 760px)) {
   .content {
-    padding-block: 4svh 50px;
-    justify-content: center;
+    padding-block: 6svh max(52px, 19svh);
   }
   .content h1 {
     font-size: clamp(2rem, min(6.6vw, 12svh), 3.7rem);
-    max-width: 72%;
+    max-width: 82%;
+  }
+  .content h1 span {
+    display: inline;
   }
   .content h1:before {
     width: 2.8rem;
@@ -527,36 +413,17 @@
     max-width: 55vw;
   }
   .intro {
-    margin-block: 3.5svh 0;
-    max-width: min(55vw, 26em);
+    margin-top: 3.5svh;
+    max-width: min(60vw, 26em);
     padding-left: 0.85em;
     border-width: 2px;
     font-size: clamp(0.92rem, 1.9vw, 1.08rem);
     line-height: 1.42;
-    text-wrap: balance;
   }
   .intro::before {
     content: none;
   }
-  .interests {
-    grid-template-columns: 1fr 1fr 1.45fr;
-    width: min(59vw, 32rem);
-    margin-top: 5.5svh;
-  }
-  .interests svg {
-    width: clamp(20px, 5.8svh, 26px);
-    margin-bottom: 5px;
-  }
-  .interests h2 {
-    font-size: clamp(0.8rem, 1.8vw, 0.95rem);
-  }
   .scrollCue {
     bottom: 0;
-  }
-  @container (width < 30rem) {
-    .interests {
-      width: 100%;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 }

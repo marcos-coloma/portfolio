@@ -24,7 +24,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 43% 25% at 26% 76%,
+    ellipse 43% 22% at 26% 65%,
     #0a0a0ce8 0%,
     #0a0a0cbf 50%,
     transparent 84%
@@ -80,7 +80,7 @@
 @media (min-width: 761px) and (max-width: 1000px) {
   .scene[data-ready]::after {
     background: radial-gradient(
-      ellipse 62% 33% at 26% 73%,
+      ellipse 62% 29% at 26% 66%,
       #0a0a0cf7 0%,
       #0a0a0cdf 45%,
       transparent 85%
@@ -103,7 +103,7 @@
     inset: auto;
     width: 100cqi;
     margin-left: calc(50% - 50cqi);
-    height: clamp(198px, 58vw, 37svh);
+    height: clamp(198px, 66vw, 46svh);
     margin-top: 10px;
     mask-image: linear-gradient(transparent, #000 14%, #000 83%, transparent);
   }
@@ -115,10 +115,9 @@
     background: none;
   }
 }
-@media (max-width: 760px) and ((orientation: portrait) or (width < 500px) or (height > 540px)) {
+@media (max-width: 760px) and ((orientation: portrait) or (width < 440px)) {
   .scene {
     --portrait-scene: 1;
-    bottom: calc(var(--interest-inset) + var(--interest-height, 74px));
     z-index: -2;
     background:
       radial-gradient(ellipse 85% 28% at 81% 80%, #37384077, transparent),
@@ -142,7 +141,7 @@
     }
   }
 }
-@media (orientation: landscape) and (min-width: 500px) and (max-height: 540px) {
+@media (orientation: landscape) and (min-width: 440px) and ((max-height: 540px) or (max-width: 760px)) {
   .scene:before {
     background:
       radial-gradient(ellipse 32% 28% at 42% 77%, var(--bg) 30%, transparent),

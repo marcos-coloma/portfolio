@@ -1,15 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import {
-  ArrowDown,
-  ArrowRight,
-  BrainCircuit,
-  Compass,
-  GraduationCap,
-  Layers,
-  MapPin,
-  Server,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowDown, ArrowRight, Compass, GraduationCap, Layers, MapPin, Server } from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { isVisible, featured, showAllLink, visibleSections } from '../app/sections'
 import { Metadata, Section, ProjectList } from '../components/Shared'
@@ -17,11 +7,10 @@ import { Contact } from '../components/Contact'
 import { HeroScene } from '../components/scene/HeroScene'
 import { ClosingLandscape } from '../components/scene/ClosingLandscape'
 import { experience, education, fullName, profile } from '../content/profile'
-import { interests, skills } from '../content/skills'
+import { skills } from '../content/skills'
 import { findProject } from '../content/projects'
 import styles from './Home.module.css'
 
-const interestIcons = [Server, ShieldCheck, BrainCircuit]
 const skillIcons = { core: Server, supporting: Layers, interests: Compass }
 const nextSection = visibleSections.find(({ key }) => key !== 'projects' || featured.length > 0)
 function Hero() {
@@ -49,18 +38,6 @@ function Hero() {
         )}
         <p className={styles.intro}>{translate(profile.intro)}</p>
         <HeroScene />
-        <ul className={styles.interests} aria-label={t('areas')}>
-          {interests.map(({ title, description }, i) => {
-            const Icon = interestIcons[i]
-            return (
-              <li key={title.es}>
-                <Icon />
-                <h2>{translate(title)}</h2>
-                <p>{translate(description)}</p>
-              </li>
-            )
-          })}
-        </ul>
       </div>
       {nextSection && (
         <Link

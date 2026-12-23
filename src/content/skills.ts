@@ -1,22 +1,5 @@
 import { copy, type Text } from './types'
 
-export const interests = [
-  {
-    title: copy('Backend', 'Backend'),
-    description: copy('APIs, servicios y arquitectura.', 'APIs, services and architecture.'),
-  },
-  {
-    title: copy('Seguridad', 'Security'),
-    description: copy('Autenticación y control de acceso.', 'Authentication and access control.'),
-  },
-  {
-    title: copy('Inteligencia artificial', 'Artificial intelligence'),
-    description: copy(
-      'Aprendizaje automático y análisis de datos.',
-      'Machine learning and data analysis.',
-    ),
-  },
-]
 interface SkillGroup {
   key: 'core' | 'supporting' | 'interests'
   title: Text
