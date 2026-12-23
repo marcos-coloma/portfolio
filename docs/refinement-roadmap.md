@@ -12,8 +12,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 03 | Unificar tipografía y espacios | Integrada en `develop` | Alta | Media | 00 | `refactor/design-system` |
 | 04 | Diferenciar proyectos destacados | Integrada en `develop` | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
 | 05 | Mejorar lectura de fichas | Integrada en `develop` | Muy alta | Alta | 04 | `feat/project-details` |
-| 06 | Rediseñar diagramas técnicos | Verificada en rama | Alta | Alta | 05 | `feat/architecture-diagrams` |
-| 07 | Priorizar conocimientos | Pendiente | Alta | Media | 03 | `refactor/skills-section` |
+| 06 | Rediseñar diagramas técnicos | Integrada en `develop` | Alta | Alta | 05 | `feat/architecture-diagrams` |
+| 07 | Priorizar conocimientos | Verificada en rama | Alta | Media | 03 | `refactor/skills-section` |
 | 08 | Personalizar la biografía | Pendiente | Media | Media | 07 | `refactor/about-section` |
 | 09 | Adaptar ventanas de poca altura | Pendiente | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
 | 10 | Afinar contacto y pie | Pendiente | Media | Baja | 02, 03 | `feat/contact-improvements` |
@@ -112,9 +112,13 @@ Pasaron lint, tipos, compilación, 12 pruebas unitarias y 39 de navegador. En Ed
 
 ### 07 · Conocimientos
 
-- **Alcance.** Organizar competencias principales, complementarias y en formación. Evaluar vínculos a usos reales en proyectos.
-- **Aceptación.** Backend y sistemas se identifican como foco. Seguridad e IA conservan su estado formativo. Cada ejemplo remite a una implementación verificable.
+- **Alcance.** Organizar competencias principales, complementarias y áreas de interés. Evaluar vínculos a usos reales en proyectos.
+- **Aceptación.** Backend y sistemas se identifican como foco. Seguridad e IA se presentan como áreas que Marcos quiere profundizar a partir de sus conocimientos básicos. Cada ejemplo remite a una implementación verificable.
 - **Pruebas.** Revisar orden de lectura en una y dos columnas, categorías largas y referencias a proyectos ocultos.
+
+**Resultado · `345168a99b`.** Las ocho categorías se distribuyen entre Backend y sistemas, Otras competencias y Áreas de interés. La portada y la sección distinguen el interés por profundizar en seguridad informática e inteligencia artificial de los estudios universitarios en curso. Los ejemplos de permisos y votación enlazan a las fichas y permiten volver a la posición y al enlace originales.
+
+Pasaron lint, tipos, compilación, 12 pruebas unitarias y 41 de navegador. Se revisaron ambas versiones en Edge con 14 anchos entre 320 y 1920 px y fuente raíz al 100 %, 125 % y 200 %. Se probaron títulos largos y variantes temporales con uno y dos proyectos ocultos. La revisión móvil se hizo con emulación. En 393 px de ancho, la sección pasó de 977 a 1147 px de alto al incorporar los encabezados y enlaces.
 
 ### 08 · Sobre mí
 

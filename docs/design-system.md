@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 06
+# Sistema de diseño · Etapa 07
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala, las tarjetas, las fichas y los diagramas de las [etapas 03 a 06](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 07](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -82,6 +82,12 @@ La arquitectura cierra el contenido técnico. El enlace al siguiente proyecto id
 Cada sistema tiene un servidor central resaltado. Las flechas indican el sentido de los datos representados. En la API se sigue la solicitud HTTP hasta Spring Boot y la escritura de favoritos en PostgreSQL mediante JPA. En Realtime, WebSocket permite enviar acciones y recibir cambios. SSE entrega el estado a la pantalla, que ordena los productos por votos. En ambos casos la rama de DummyJSON muestra la consulta y la respuesta del catálogo.
 
 Desde 47 rem de ancho disponible, el recorrido principal se lee de izquierda a derecha y el catálogo queda debajo del servidor. Con menos espacio, la entrada aparece arriba y las dos ramas se alinean debajo. Las etiquetas se mantienen horizontales. Por debajo de 16 rem se muestran las tres descripciones que también usan los lectores de pantalla. El gráfico es estático y sus flechas e iconos adoptan el color del texto del sistema en modo de colores forzados.
+
+## Conocimientos
+
+La lectura empieza por Backend y sistemas, continúa con Otras competencias y termina con Áreas de interés. La portada expresa el interés de Marcos por profundizar en seguridad informática e inteligencia artificial. La sección detalla las bases que ya conoce en ambos campos. Los estudios en curso figuran en Formación.
+
+Cada grupo tiene un encabezado de nivel 3 y una lista de descripción. El título del primer grupo se destaca en blanco. Hasta 70 rem de ancho, los títulos pasan de la columna lateral a la parte superior de cada grupo. Hasta 47,5 rem, las categorías se apilan en el orden de lectura. Los ejemplos enlazan a fichas publicadas y conservan un área interactiva de al menos 44 px de alto.
 
 ## Componentes y comportamiento
 
