@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 03
+# Sistema de diseño · Etapa 04
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala de la [etapa 03](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala y las tarjetas de las [etapas 03 y 04](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -60,6 +60,14 @@ Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` so
 | Contenedor de hasta 30 rem | El icono de proyecto se ubica sobre el texto. |
 | Contenedor menor a 19,5 rem | Se oculta el trazo decorativo para dar espacio al título de sección. |
 | Contenedor menor a 15 rem | Las áreas de interés se apilan y la cabecera reduce sus espacios. |
+
+## Proyectos destacados
+
+Las tarjetas de inicio muestran una decisión técnica junto con una ilustración monocromática. La API conecta el catálogo, las listas personales y el control de acceso. En Realtime Collaboration las conexiones convergen en el servidor y las barras representan el orden del ranking. Los puntos luminosos retoman la red de portada. Los gráficos son ilustrativos y estáticos.
+
+Con dos destacados en escritorio, las ilustraciones van sobre el texto y las tecnologías se alinean al pie. Un único destacado usa todo el ancho y coloca la ilustración junto al texto. Hasta 47,5 rem, las tarjetas se apilan con la imagen arriba. El catálogo conserva los iconos y el resumen breve.
+
+La tarjeta completa es un enlace. Su nombre accesible incluye el título, la descripción y las tecnologías visibles. La ilustración lleva texto alternativo vacío porque repite la información escrita. El foco visible y la flecha identifican el destino durante la navegación con teclado.
 
 ## Componentes y comportamiento
 

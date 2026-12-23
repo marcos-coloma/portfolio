@@ -9,8 +9,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 00 | Consolidar la v1 | Completa | Alta | Baja | — | `codex/portfolio-v1` |
 | 01 | Pausar dibujos innecesarios | Integrada en `develop` | Alta | Baja | 00 | `fix/canvas-performance` |
 | 02 | Simplificar navegación y retornos | Integrada en `develop` | Alta | Baja | 00 | `fix/navigation-consistency` |
-| 03 | Unificar tipografía y espacios | Verificada en rama | Alta | Media | 00 | `refactor/design-system` |
-| 04 | Diferenciar proyectos destacados | Pendiente | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
+| 03 | Unificar tipografía y espacios | Integrada en `develop` | Alta | Media | 00 | `refactor/design-system` |
+| 04 | Diferenciar proyectos destacados | Verificada en rama | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
 | 05 | Mejorar lectura de fichas | Pendiente | Muy alta | Alta | 04 | `feat/project-details` |
 | 06 | Rediseñar diagramas técnicos | Pendiente | Alta | Alta | 05 | `feat/architecture-diagrams` |
 | 07 | Priorizar conocimientos | Pendiente | Alta | Media | 03 | `refactor/skills-section` |
@@ -81,6 +81,10 @@ Pasaron lint, tipos, compilación, 10 pruebas unitarias y 32 de navegador, inclu
 - **Alcance.** Diferenciar la API de favoritos y el sistema colaborativo mediante representaciones de su funcionamiento. Comparar composición compacta y extendida.
 - **Aceptación.** Se reconoce el problema de cada proyecto y su aporte técnico antes de abrir la ficha. Los elementos gráficos siguen la identidad de la portada y dejan visibles los enlaces.
 - **Pruebas.** Comparar capturas con uno y dos destacados, títulos largos y anchos pequeños. Verificar foco y apertura con teclado y toque.
+
+**Resultado · `c1e788df6a`.** Dos ilustraciones SVG y sus descripciones bilingües presentan el control de permisos de la API y el uso de WebSocket y SSE en la votación. A 1440 px se compararon dos columnas (483 px de alto para la sección) y dos filas extendidas (502 px). Se eligieron las columnas para comparar las tecnologías y los diagramas a la misma altura. Un destacado único aprovecha la fila completa. El catálogo conserva sus tarjetas compactas.
+
+Pasaron lint, tipos, compilación, 10 pruebas unitarias y 34 de navegador. En Edge se verificaron navegación por teclado, toque emulado, foco al volver y accesibilidad automática. Se probaron uno y dos destacados, títulos largos y el enlace al catálogo con variantes temporales. En las tarjetas reales se comprobaron 12 anchos de 320 a 1920 px, ES y EN, con fuente raíz al 100 %, 125 % y 200 %, sin desbordes internos. Las pruebas móviles usaron emulación.
 
 ### 05 · Fichas
 

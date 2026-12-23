@@ -66,6 +66,8 @@ Agregá una entrada a `projects` en `src/content/projects.ts`, siguiendo el tipo
 4. Incluí solo los enlaces comprobados en `links`. La imagen y su texto alternativo bilingüe son opcionales.
 5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Un slug desconocido o despublicado muestra la página 404.
 
+En un destacado podés agregar `highlight`. Usá `description` para explicar en ambos idiomas qué problema resuelve el proyecto y cómo lo hace. En `illustration` usá la URL de un SVG local importado desde [illustrations](src/content/illustrations), con proporción 520 × 184. La ilustración acompaña lo que ya explica el texto. Si omitís `highlight`, el inicio usa la tarjeta compacta del catálogo con su icono y resumen. La imagen de la ficha se configura por separado en `image`.
+
 La selección de [proyectos](src/app/sections.ts) determina qué accesos se muestran en el inicio.
 
 | Proyectos publicados | Sección de inicio | Destino del menú «Proyectos» |
