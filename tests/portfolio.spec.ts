@@ -189,6 +189,51 @@ test('details lead with the main decision and group tools in both languages', as
     }
   }
 })
+for (const [slug, server, incoming, outgoing] of [
+  ['web2-api', 'Spring Boot', 'HTTP', 'JPA'],
+  ['realtime-collaboration', 'Node.js / Express', 'WebSocket', 'SSE'],
+] as const) {
+  test('architecture keeps one server and explains each channel in ' + slug, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/projects/' + slug)
+    const figure = page.getByRole('figure')
+    const labels = figure.locator('[data-channel] span')
+    await expect(figure.getByText(server, { exact: true })).toHaveCount(1)
+    await expect(labels).toHaveText([incoming, outgoing, 'HTTP'])
+    const directions = await figure
+      .locator('[data-channel]')
+      .evaluateAll((channels) =>
+        channels.map((channel) => channel.getAttribute('data-two-way') === 'true'),
+      )
+    expect(directions).toEqual([incoming === 'WebSocket', false, true])
+    for (const language of ['es', 'en']) {
+      await expect(figure).toHaveAccessibleName(language === 'es' ? 'Flujo de datos' : 'Data flow')
+      const descriptions = figure.getByRole('listitem')
+      await expect(descriptions).toHaveCount(3)
+      await expect(descriptions.nth(0)).toContainText(incoming)
+      await expect(descriptions.nth(1)).toContainText(outgoing)
+      await expect(descriptions.nth(2)).toContainText('DummyJSON')
+      await page.evaluate(() => document.fonts.ready)
+      for (const width of [320, 393, 828, 829, 849, 850, 851, 1440]) {
+        await page.setViewportSize({ width, height: 852 })
+        const sizes = await labels.evaluateAll((items) =>
+          items.map((item) => item.clientHeight / parseFloat(getComputedStyle(item).lineHeight)),
+        )
+        for (const lines of sizes) expect(lines).toBeCloseTo(1, 1)
+        if (width === 393)
+          expect(await figure.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(440)
+      }
+      await page.getByRole('button', { name: /ES\/EN/ }).click()
+    }
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    await expect(labels.first()).toBeHidden()
+    await expect(figure.getByRole('list')).toHaveCSS('position', 'static')
+    expect(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  })
+}
 for (const list of ['/', '/projects']) {
   test('returning after switching projects restores the card on ' + list, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

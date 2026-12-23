@@ -38,8 +38,6 @@ const es = {
   contactTitle: 'Hablemos',
   top: 'Volver arriba',
   flow: 'Flujo de datos',
-  both: 'se comunica con',
-  to: 'envía a',
 }
 const en: typeof es = {
   skip: 'Skip to content',
@@ -78,8 +76,6 @@ const en: typeof es = {
   contactTitle: 'Get in touch',
   top: 'Back to top',
   flow: 'Data flow',
-  both: 'communicates with',
-  to: 'sends to',
 }
 declare module 'i18next' {
   interface CustomTypeOptions {

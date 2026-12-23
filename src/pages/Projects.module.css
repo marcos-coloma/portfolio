@@ -162,35 +162,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.diagram {
-  margin-top: var(--gap-block);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 30px;
-}
-.diagram > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.diagram > div + div {
-  margin-top: 22px;
-}
-.diagram svg {
-  width: 21px;
-  color: var(--silver);
-}
-.node {
-  border-radius: 8px;
-  padding: 10px 16px;
-  background: var(--raised);
-  border: 1px solid #48484f;
-  font-size: var(--type-small);
-  font-weight: 500;
-  text-align: center;
-}
 @container (width <= 53.125rem) {
   .overview {
     grid-template-columns: 1fr;
@@ -200,23 +171,6 @@
   }
   .decision h3 {
     margin-bottom: var(--gap-text);
-  }
-  .diagram {
-    padding: 20px;
-  }
-  .diagram > div {
-    flex-direction: column;
-    gap: 6px;
-  }
-  .diagram svg {
-    transform: rotate(90deg);
-  }
-  .diagram > div + div {
-    padding-top: 22px;
-    border-top: 1px solid var(--border);
-  }
-  .node {
-    width: min(100%, 260px);
   }
 }
 @container (width <= 42rem) {

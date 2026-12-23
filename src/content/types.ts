@@ -9,6 +9,25 @@ interface Decision {
   body: Text
 }
 
+interface DiagramNode {
+  name: Text
+  role: Text
+}
+
+interface Connection extends DiagramNode {
+  icon: 'client' | 'people' | 'screen' | 'database' | 'catalog'
+  via: string
+  twoWay?: boolean
+  description: Text
+}
+
+export interface ProjectDiagram {
+  server: DiagramNode
+  input: Connection
+  output: Connection
+  catalog: Connection
+}
+
 export interface Project {
   slug: string
   published: boolean
@@ -26,7 +45,7 @@ export interface Project {
     stack: { group: Text; items: string[] }[]
     features: Text[]
     architecture: Text
-    flows: { nodes: Text[]; twoWay?: boolean }[]
+    diagram?: ProjectDiagram
     decisions: [Decision, ...Decision[]]
   }
 }

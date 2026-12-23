@@ -1,8 +1,19 @@
-import { copy as t, type Project } from './types'
+import { copy as t, type Project, type ProjectDiagram } from './types'
 import favorites from './illustrations/favorites.svg'
 import voting from './illustrations/voting.svg'
 
 const label = (name: string) => t(name, name)
+const catalog: ProjectDiagram['catalog'] = {
+  name: label('DummyJSON'),
+  role: t('Catálogo externo', 'External catalog'),
+  icon: 'catalog',
+  via: 'HTTP',
+  twoWay: true,
+  description: t(
+    'El servidor consulta el catálogo por HTTP y DummyJSON devuelve los datos de los productos.',
+    'The server queries the catalog over HTTP and DummyJSON returns product data.',
+  ),
+}
 export const projects: Project[] = [
   {
     slug: 'web2-api',
@@ -59,21 +70,33 @@ export const projects: Project[] = [
         'Spring Security valida el token en las rutas protegidas. Los controladores reciben las solicitudes HTTP y delegan en servicios. El catálogo se consulta en DummyJSON y los repositorios JPA guardan los datos de la aplicación en PostgreSQL.',
         'Spring Security validates the token on protected routes. Controllers receive HTTP requests and delegate to services. DummyJSON supplies the catalog and JPA repositories persist application data in PostgreSQL.',
       ),
-      flows: [
-        {
-          nodes: [
-            t('Cliente', 'Client'),
-            label('Spring Boot'),
-            t('Servicios', 'Services'),
-            label('JPA'),
-            label('PostgreSQL'),
-          ],
+      diagram: {
+        input: {
+          name: t('Cliente', 'Client'),
+          role: t('Solicitudes REST', 'REST requests'),
+          icon: 'client',
+          via: 'HTTP',
+          description: t(
+            'El cliente envía solicitudes HTTP a Spring Boot. Los controladores delegan las operaciones en los servicios.',
+            'The client sends HTTP requests to Spring Boot. Controllers delegate operations to services.',
+          ),
         },
-        {
-          nodes: [t('Servicio de productos', 'Product service'), label('DummyJSON')],
-          twoWay: true,
+        server: {
+          name: label('Spring Boot'),
+          role: t('Controladores y servicios', 'Controllers and services'),
         },
-      ],
+        output: {
+          name: label('PostgreSQL'),
+          role: t('Listas y favoritos', 'Lists and favorites'),
+          icon: 'database',
+          via: 'JPA',
+          description: t(
+            'Los servicios guardan listas y favoritos en PostgreSQL mediante repositorios JPA.',
+            'Services save lists and favorites to PostgreSQL through JPA repositories.',
+          ),
+        },
+        catalog,
+      },
       decisions: [
         {
           title: t('Permisos en ambas listas', 'Checking access to both lists'),
@@ -120,8 +143,8 @@ export const projects: Project[] = [
     highlight: {
       illustration: voting,
       description: t(
-        'El servidor recibe propuestas y votos por WebSocket y actualiza el ranking de productos en otra pantalla mediante SSE.',
-        'Participants suggest products and vote over WebSocket. A second screen receives live ranking updates via SSE.',
+        'El servidor recibe propuestas y votos por WebSocket. La pantalla de ranking usa los datos que llegan por SSE para ordenar los productos por votos.',
+        'Participants suggest products and vote over WebSocket. The ranking screen uses updates from SSE to sort products by vote count.',
       ),
     },
     cardTechnologies: ['Node.js', 'TypeScript', 'WebSocket', 'SSE'],
@@ -155,27 +178,37 @@ export const projects: Project[] = [
         ),
       ],
       architecture: t(
-        'Express sirve las dos vistas de React y mantiene el estado compartido en memoria. El servidor valida las operaciones, consulta el catálogo y distribuye los cambios a través de dos canales.',
-        'Express serves both React views and holds shared state in memory. The server validates operations, queries the catalog and distributes changes over two channels.',
+        'Express entrega las dos vistas de React y mantiene la sesión en memoria. Cuando alguien propone un producto, el servidor consulta el catálogo. Cada cambio de estado llega a ambas vistas.',
+        'Express serves both React views and keeps the session in memory. When someone suggests a product, the server queries the catalog. Both views receive each state change.',
       ),
-      flows: [
-        {
-          nodes: [
-            t('Participantes', 'Participants'),
-            label('WebSocket'),
-            label('Node.js / Express'),
-          ],
+      diagram: {
+        input: {
+          name: t('Participantes', 'Participants'),
+          role: t('Propuestas y votos', 'Proposals and votes'),
+          icon: 'people',
+          via: 'WebSocket',
           twoWay: true,
+          description: t(
+            'Los participantes envían propuestas y votos al servidor Node.js con Express y reciben el estado de la sesión por WebSocket.',
+            'Participants send proposals and votes to the Node.js and Express server and receive session state over WebSocket.',
+          ),
         },
-        {
-          nodes: [
-            label('Node.js / Express'),
-            label('SSE'),
-            t('Pantalla de ranking', 'Ranking screen'),
-          ],
+        server: {
+          name: label('Node.js / Express'),
+          role: t('Estado en memoria', 'In-memory state'),
         },
-        { nodes: [label('Node.js / Express'), label('DummyJSON')], twoWay: true },
-      ],
+        output: {
+          name: t('Pantalla de ranking', 'Ranking screen'),
+          role: t('Orden por votos', 'Sorted by votes'),
+          icon: 'screen',
+          via: 'SSE',
+          description: t(
+            'El servidor envía el estado por SSE a la pantalla de ranking, que solo recibe datos y ordena los productos por votos.',
+            'The server streams state over SSE to the read-only ranking screen, which sorts products by vote count.',
+          ),
+        },
+        catalog,
+      },
       decisions: [
         {
           title: t(
@@ -183,8 +216,8 @@ export const projects: Project[] = [
             'WebSocket for voting, SSE for the ranking',
           ),
           body: t(
-            'Los participantes envían votos y reciben cambios por WebSocket. La pantalla del ranking solo necesita escuchar al servidor, que le envía las posiciones actualizadas mediante Server-Sent Events (SSE).',
-            'Participants send votes and receive updates over WebSocket. The ranking screen only needs to listen, so the server streams the latest standings to it using Server-Sent Events (SSE).',
+            'Los participantes votan y reciben cambios por WebSocket. La pantalla de ranking solo recibe el estado de la sesión por Server-Sent Events (SSE) y ordena los productos por cantidad de votos.',
+            'Participants vote and receive updates over WebSocket. The read-only ranking screen receives session state via Server-Sent Events (SSE) and sorts products by vote count.',
           ),
         },
         {

@@ -1,6 +1,6 @@
-import { Fragment } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, ArrowRight, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArchitectureDiagram } from '../components/ArchitectureDiagram'
 import { Metadata, ProjectList } from '../components/Shared'
 import { useCopy } from '../app/i18n'
 import { projectsTarget, published } from '../app/sections'
@@ -78,7 +78,7 @@ export function Detail() {
   const { t, translate } = useCopy()
   const project = findProject(useParams().slug)
   if (!project) return <NotFound />
-  const { context, stack, features, architecture, flows, decisions } = project.details
+  const { context, stack, features, architecture, diagram, decisions } = project.details
   const [primary, ...others] = decisions
   const { repository, demo } = project.links
   return (
@@ -147,26 +147,7 @@ export function Detail() {
       <section>
         <h2>{t('architecture')}</h2>
         <p>{translate(architecture)}</p>
-        <figure className={styles.diagram} aria-label={t('flow')}>
-          {flows.map(({ nodes, twoWay }, i) => {
-            const Arrow = twoWay ? ArrowLeftRight : ArrowRight
-            return (
-              <div key={i}>
-                {nodes.map((node, index) => (
-                  <Fragment key={index}>
-                    {index > 0 && (
-                      <>
-                        <Arrow />
-                        <span className="sr-only">{t(twoWay ? 'both' : 'to')}</span>
-                      </>
-                    )}
-                    <span className={styles.node}>{translate(node)}</span>
-                  </Fragment>
-                ))}
-              </div>
-            )
-          })}
-        </figure>
+        {diagram && <ArchitectureDiagram diagram={diagram} />}
       </section>
       <DetailNavigation slug={project.slug} />
     </article>
