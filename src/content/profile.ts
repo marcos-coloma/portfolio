@@ -52,6 +52,8 @@ export function contactLinks({ github, linkedin, email, phone, cv }: ContactInfo
       { kind: 'phone', label: phone, href: phone && 'tel:' + phone.replace(/[^+0-9]/g, '') },
       { kind: 'cv', label: 'CV', href: cv },
     ] as const
-  ).filter((link) => link.href && link.label)
+  ).filter((link): link is typeof link & { href: string; label: string } =>
+    Boolean(link.href && link.label),
+  )
 }
 export const links = contactLinks(contacts)

@@ -1,0 +1,163 @@
+.contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--gap-block) clamp(36px, 5vw, 100px);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--gap-block);
+  padding-bottom: clamp(24px, 4.5vw, 88px);
+}
+.contact h3 {
+  font-size: min(16cqi, clamp(3.25rem, 5.5vw, 6.5rem));
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(24px, 2.5vw, 48px);
+}
+h3 + .profiles {
+  margin-top: clamp(12px, 1.4vw, 24px);
+}
+.profiles a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: 510;
+}
+.profiles svg,
+.action svg,
+.copy svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.profiles svg {
+  color: var(--silver);
+  transition: transform 0.2s;
+}
+.method {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: clamp(12px, 1.65vw, 28px);
+}
+.method + .method {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.method a {
+  display: grid;
+  gap: 6px;
+  padding-block: 6px;
+}
+.action {
+  display: flex;
+  justify-self: start;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: var(--type-small);
+}
+.value {
+  font-size: clamp(1.125rem, 1.65vw, 1.875rem);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  font-weight: 520;
+}
+.profiles a:is(:hover, :focus-visible),
+.method a:is(:hover, :focus-visible) .value {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-thickness: 1px;
+}
+.profiles a:is(:hover, :focus-visible) svg {
+  transform: translate(2px, -2px);
+}
+.copy {
+  position: relative;
+  align-self: start;
+  margin-top: 1.25rem;
+}
+.copy button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #51515a;
+  border-radius: 50%;
+  color: var(--text);
+}
+.copy button:is(:hover, :focus-visible) {
+  background: var(--raised);
+  border-color: var(--silver);
+  color: var(--white);
+}
+.copy span:not(:empty) {
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  bottom: calc(100% + 8px);
+  background: var(--white);
+  color: var(--bg);
+  font-size: var(--type-caption);
+  font-weight: 560;
+  border-radius: 6px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.manual {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: var(--gap-text);
+  color: var(--text);
+  font-size: var(--type-small);
+}
+.manual input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--gap-text);
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--white);
+  font: inherit;
+  font-size: 1rem;
+}
+@container (width <= 47.5rem) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+  .method {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .method a {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .value {
+    font-size: clamp(1rem, 4.55cqi, 1.375rem);
+  }
+}
+@container (width < 19rem) {
+  .method {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .copy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: var(--gap-text);
+  }
+  .copy span:not(:empty) {
+    position: static;
+  }
+}

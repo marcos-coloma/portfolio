@@ -295,6 +295,92 @@ test('language persistence and navigation from detail', async ({ page }) => {
   await expect(page.locator('#contacto a[href*="github.com"]')).toBeVisible()
   await expect(page.locator('#contacto a[href*="linkedin.com"]')).toBeVisible()
 })
+test('contact links keep profiles, email and calling separate without opening destinations', async ({
+  page,
+}) => {
+  await page.goto('/#contacto')
+  const contact = page.locator('#contacto')
+  for (const name of ['GitHub', 'LinkedIn']) {
+    await expect(contact.getByRole('link', { name })).toHaveAttribute('href', /^https:\/\//)
+  }
+  const email = contact.locator('a[href^="mailto:"]')
+  await expect(contact.getByRole('button', { name: 'Copiar correo' })).toHaveCount(
+    await email.count(),
+  )
+  for (const [language, mail, phone] of [
+    ['es', 'Enviar correo', 'Llamar'],
+    ['en', 'Send email', 'Call'],
+  ]) {
+    await expect(page.locator('html')).toHaveAttribute('lang', language)
+    for (const link of await email.all()) {
+      const address = (await link.getAttribute('href'))!.slice('mailto:'.length)
+      await expect(link).toHaveAccessibleName(mail + ' ' + address)
+    }
+    for (const link of await contact.locator('a[href^="tel:"]').all()) {
+      await expect(link).toHaveAccessibleName(new RegExp('^' + phone + ' '))
+      const digits = (await link.innerText()).replace(/[^+0-9]/g, '')
+      await expect(link).toHaveAttribute('href', 'tel:' + digits)
+    }
+    await page.getByRole('button', { name: /ES\/EN/ }).click()
+  }
+})
+test('keyboard copy uses just the address and falls back to selectable text', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/#contacto')
+  const contact = page.locator('#contacto')
+  await expect(contact).toBeVisible()
+  const email = contact.locator('a[href^="mailto:"]')
+  if (!(await email.count())) {
+    await expect(contact.getByRole('button')).toHaveCount(0)
+    await expect(contact.getByRole('textbox')).toHaveCount(0)
+    return
+  }
+  const address = (await email.getAttribute('href'))!.slice('mailto:'.length)
+  // Exercise the browser API without changing the user's clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text
+        },
+      },
+    })
+  })
+  const copy = contact.getByRole('button', { name: 'Copiar correo' })
+  await email.focus()
+  await page.keyboard.press('Tab')
+  await expect(copy).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('body')).toHaveAttribute('data-copied', address)
+  const status = contact.getByRole('status')
+  await expect(status).toHaveText('Copiado')
+  await expect(copy).toBeFocused()
+  await expect(status).toBeEmpty()
+  await page.getByRole('button', { name: /ES\/EN/ }).click()
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new DOMException('Blocked', 'NotAllowedError')
+    }
+  })
+  await contact.getByRole('button', { name: 'Copy email' }).click()
+  const field = contact.getByRole('textbox', { name: 'Email address' })
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue(address)
+  await expect(field).toHaveAccessibleDescription(/Copy the address/)
+  expect(
+    await field.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]),
+  ).toEqual([0, address.length])
+  await expect(status).toBeEmpty()
+  await expect(email).toBeVisible()
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await contact.getByRole('button', { name: 'Copy email' }).click()
+  await expect(field).toBeFocused()
+  await page.locator('footer').getByRole('link', { name: 'Back to top' }).click()
+  await expect(page.locator('main')).toBeFocused()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+})
 test('mobile keyboard menu, skip link, reduced motion and escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })

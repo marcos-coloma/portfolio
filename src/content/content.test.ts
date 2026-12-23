@@ -65,6 +65,12 @@ describe('publication rules', () => {
   })
 })
 describe('optional content', () => {
+  it('keeps the readable address and number separate from their actions', () => {
+    expect(contactLinks({ email: 'dev+site@example.com', phone: '+54 123 456' })).toEqual([
+      { kind: 'email', label: 'dev+site@example.com', href: 'mailto:dev+site@example.com' },
+      { kind: 'phone', label: '+54 123 456', href: 'tel:+54123456' },
+    ])
+  })
   it('omits empty contact fields', () => {
     expect(contactLinks({ cv: '', email: undefined })).toEqual([])
     expect(contactLinks({ phone: '+54 123 456', cv: '' }).map((link) => link.href)).toEqual([

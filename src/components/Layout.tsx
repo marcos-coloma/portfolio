@@ -203,13 +203,13 @@ function Footer() {
     }
   }, [])
   return (
-    <footer className={'container ' + styles.footer}>
+    <footer className={'container ' + styles.footer} data-home={location.pathname === '/'}>
       <span>
         © {new Date().getFullYear()} {fullName}
       </span>
       {scrollable && (
         <Link to="#main" replace state={location.state}>
-          {t('top')} <ArrowUp size={16} />
+          {t('top')} <ArrowUp size={18} aria-hidden="true" />
         </Link>
       )}
     </footer>

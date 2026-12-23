@@ -193,8 +193,7 @@
   margin-top: 0.08em;
 }
 .skills,
-.about,
-.contact {
+.about {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(36px, 5vw, 100px);
@@ -234,12 +233,9 @@
   line-height: var(--leading-body);
   text-wrap: balance;
 }
-.about,
-.contact {
+.about {
   padding-top: var(--gap-block);
   border-top: 1px solid var(--rule);
-}
-.about {
   font-size: var(--type-body);
   color: var(--text);
   line-height: var(--leading-body);
@@ -281,36 +277,6 @@
 .education span {
   color: var(--muted);
   font-size: var(--type-small);
-}
-.contact {
-  align-items: center;
-}
-.contact h3 {
-  font-size: min(18cqi, clamp(2.5rem, 4.6vw, 5.25rem));
-  letter-spacing: -0.055em;
-}
-.contact a {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding-block: 14px;
-  overflow-wrap: anywhere;
-  color: var(--text);
-  font-size: var(--type-body);
-}
-.contact a + a {
-  border-top: 1px solid var(--rule);
-}
-.contact a svg {
-  width: 20px;
-}
-.contact a svg:last-child {
-  margin-left: auto;
-}
-.contact a:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 @media (min-width: 1201px) and (min-aspect-ratio: 17/10) {
   .content h1 {
@@ -455,16 +421,11 @@
 }
 @container (width <= 47.5rem) {
   .skills,
-  .about,
-  .contact {
+  .about {
     grid-template-columns: 1fr;
   }
-  .about,
-  .contact {
+  .about {
     gap: var(--gap-block);
-  }
-  .contact a {
-    gap: 10px;
   }
 }
 @container (width < 15rem) {
@@ -574,10 +535,5 @@
       width: 100%;
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-}
-@media (max-width: 360px) {
-  .contact a svg {
-    width: 16px;
   }
 }

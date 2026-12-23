@@ -137,12 +137,16 @@
 }
 .footer {
   margin-top: var(--gap-footer);
-  padding-block: 22px;
+  padding-block: clamp(14px, 1.45vw, 24px);
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 4px 12px;
   border-top: 1px solid var(--rule);
   font-size: var(--type-small);
   color: var(--muted);
+}
+.footer[data-home='true'] {
+  margin-top: clamp(12px, 2.5vw, 48px);
 }
 .footer span {
   display: flex;
@@ -152,9 +156,19 @@
 .footer a {
   min-height: 44px;
   gap: 8px;
+  color: var(--text);
+  font-weight: 510;
 }
-.footer a:hover {
-  color: white;
+.footer a svg {
+  transition: transform 0.2s;
+}
+.footer a:is(:hover, :focus-visible) {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.footer a:is(:hover, :focus-visible) svg {
+  transform: translateY(-3px);
 }
 @media (max-width: 1090px) {
   .nav {
@@ -235,6 +249,6 @@
 @media (max-width: 480px) {
   .footer {
     font-size: var(--type-caption);
-    gap: 8px;
+    gap: 0 6px;
   }
 }

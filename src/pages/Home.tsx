@@ -2,26 +2,21 @@ import { Link, useLocation } from 'react-router'
 import {
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   BrainCircuit,
   Compass,
-  FileText,
   GraduationCap,
   Layers,
-  Mail,
   MapPin,
-  Network,
-  Phone,
   Server,
   ShieldCheck,
-  GitBranch,
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { isVisible, featured, showAllLink, visibleSections } from '../app/sections'
 import { Metadata, Section, ProjectList } from '../components/Shared'
+import { Contact } from '../components/Contact'
 import { HeroScene } from '../components/scene/HeroScene'
 import { ClosingLandscape } from '../components/scene/ClosingLandscape'
-import { experience, education, fullName, links, profile } from '../content/profile'
+import { experience, education, fullName, profile } from '../content/profile'
 import { interests, skills } from '../content/skills'
 import { findProject } from '../content/projects'
 import styles from './Home.module.css'
@@ -29,13 +24,6 @@ import styles from './Home.module.css'
 const interestIcons = [Server, ShieldCheck, BrainCircuit]
 const skillIcons = { core: Server, supporting: Layers, interests: Compass }
 const nextSection = visibleSections.find(({ key }) => key !== 'projects' || featured.length > 0)
-const contactIcons = {
-  github: GitBranch,
-  linkedin: Network,
-  phone: Phone,
-  email: Mail,
-  cv: FileText,
-}
 function Hero() {
   const { t, translate } = useCopy()
   const university = education[0]
@@ -214,25 +202,7 @@ export function Home() {
             ))}
           </Section>
         )}
-        {isVisible('contact') && (
-          <Section id="contacto" title={t('contact')}>
-            <div className={styles.contact}>
-              <h3>{t('contactTitle')}</h3>
-              <div>
-                {links.map(({ kind, label, href }) => {
-                  const Icon = contactIcons[kind]
-                  return (
-                    <a key={kind} href={href}>
-                      <Icon />
-                      {label}
-                      <ArrowUpRight />
-                    </a>
-                  )
-                })}
-              </div>
-            </div>
-          </Section>
-        )}
+        {isVisible('contact') && <Contact />}
         <ClosingLandscape />
       </div>
     </>
