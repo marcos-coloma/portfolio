@@ -14,7 +14,7 @@ export function Catalog() {
     <div className={'container ' + styles.page}>
       <Metadata title={t('projects')} />
       <h1>{t('projects')}</h1>
-      <ProjectList heading="h2" entries={published} />
+      <ProjectList variant="catalog" entries={published} />
     </div>
   )
 }

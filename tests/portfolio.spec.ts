@@ -55,6 +55,35 @@ test('the hero fills the first screen and navigation appears while scrolling to 
   await page.goto('/projects')
   await expect(header).toBeVisible()
 })
+test('featured links explain the technical choices and open by keyboard', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const projects = page.locator('#proyectos')
+  const favorites = projects.getByRole('link', { name: /Web II/ })
+  const voting = projects.getByRole('link', { name: 'Realtime Collaboration' })
+  await expect(favorites).toHaveAccessibleName(/dueño.*rol/)
+  await expect(voting).toHaveAccessibleName(/WebSocket.*ranking.*SSE/)
+  await page.getByRole('button', { name: /ES\/EN/ }).click()
+  await expect(favorites).toHaveAccessibleName(/owns.*role/)
+  await expect(voting).toHaveAccessibleName(/WebSocket.*ranking.*SSE/)
+  for (const link of [favorites, voting]) {
+    const image = link.locator('img')
+    await expect(image).toHaveAttribute('alt', '')
+    await image.evaluate((img: HTMLImageElement) => img.decode())
+  }
+  await page.locator('#inicio a').click()
+  await expect(projects).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(favorites).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/projects\/web2-api$/)
+  await page.goBack()
+  await expect(favorites).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(voting).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/projects\/realtime-collaboration$/)
+})
 test('project cards restore home focus and scroll through browser history', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
@@ -350,6 +379,19 @@ test('the network reacts to proximity and all canvases pause off screen or with 
 })
 test.describe('touch interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 393, height: 852 } })
+  test('tapping a featured illustration opens the corresponding detail', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.locator('#inicio a').tap()
+    await expect(page.locator('#proyectos')).toBeFocused()
+    for (const slug of ['web2-api', 'realtime-collaboration']) {
+      const card = page.locator('#project-' + slug)
+      await card.locator('img').tap()
+      await expect(page).toHaveURL('/projects/' + slug)
+      await page.goBack()
+      await expect(card).toBeFocused()
+    }
+  })
   test('a tap sends light to nearby nodes and keeps normal navigation', async ({ page }) => {
     await trackScene(page)
     const network = page.locator('#inicio canvas').last()

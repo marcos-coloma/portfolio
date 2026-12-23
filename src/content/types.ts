@@ -12,6 +12,7 @@ export interface Project {
   title: Text
   category: Text
   summary: Text
+  highlight?: { illustration: string; description: Text }
   technologies: string[]
   links: { repository?: string; demo?: string }
   image?: { src: string; alt: Text }

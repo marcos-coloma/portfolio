@@ -1,4 +1,6 @@
 import { copy as t, type Project } from './types'
+import favorites from './illustrations/favorites.svg'
+import voting from './illustrations/voting.svg'
 
 const label = (name: string) => t(name, name)
 export const projects: Project[] = [
@@ -13,6 +15,13 @@ export const projects: Project[] = [
       'API REST para consultar productos y guardar favoritos en listas personales.',
       'A REST API for browsing products and saving favorites to personal lists.',
     ),
+    highlight: {
+      illustration: favorites,
+      description: t(
+        'El catálogo es público. Antes de modificar una lista de favoritos, la API verifica quién es su dueño y qué rol tiene el usuario.',
+        'Anyone can browse the catalog. Before changing a favorites list, the API checks who owns it and which role the user has.',
+      ),
+    },
     technologies: [
       'Java',
       'Spring Boot',
@@ -102,6 +111,13 @@ export const projects: Project[] = [
       'Sistema colaborativo para proponer productos, votar y seguir el ranking en tiempo real.',
       'A shared space to suggest products, vote and follow a live ranking.',
     ),
+    highlight: {
+      illustration: voting,
+      description: t(
+        'El servidor recibe propuestas y votos por WebSocket y actualiza el ranking de productos en otra pantalla mediante SSE.',
+        'Participants suggest products and vote over WebSocket. A second screen receives live ranking updates via SSE.',
+      ),
+    },
     technologies: [
       'Node.js',
       'TypeScript',

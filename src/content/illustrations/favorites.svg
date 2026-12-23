@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 184" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".4" y2="1">
+      <stop stop-color="#595963"/>
+      <stop offset=".55" stop-color="#2c2c35"/>
+      <stop offset="1" stop-color="#19191f"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2=".3">
+      <stop stop-color="#757581"/>
+      <stop offset=".48" stop-color="#f5f5ff"/>
+      <stop offset="1" stop-color="#82828e"/>
+    </linearGradient>
+    <linearGradient id="trace">
+      <stop stop-color="#a6a6b6" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#a6a6b6"/>
+      <stop offset=".5" stop-color="#fff"/>
+      <stop offset=".78" stop-color="#a6a6b6"/>
+      <stop offset="1" stop-color="#a6a6b6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#eeeefa" stop-opacity=".68"/>
+      <stop offset=".3" stop-color="#dadaf3" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#bcbce7" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="16" fill="url(#light)"/>
+      <circle r="2.4" fill="#fff"/>
+    </g>
+    <g id="sheet" stroke-linejoin="round">
+      <path d="M-88 0v5q0 3 5 6l74 37q9 4 18 0l74-37q5-3 5-6V0" fill="#15151b" stroke="#8e8e9b"/>
+      <path d="M-83-5-9-42q9-4 18 0L83-5q10 5 0 10L9 42q-9 4-18 0L-83 5q-10-5 0-10Z" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.4"/>
+      <path d="m-65 0 13 6.5m-7-9.5 13 6.5m-7-9.5 13 6.5" stroke="#d8d8ea" stroke-opacity=".55"/>
+    </g>
+  </defs>
+  <!-- Traces follow the same projection as the layers. -->
+  <g stroke="url(#trace)" stroke-width=".85">
+    <path opacity=".32" d="m0 32 98 49h39l102 51h42l102-51h39l98-49M0 57l94 47h38l104 52h48l104-52h38l94-47"/>
+    <path opacity=".28" d="m0 155 75-38h62l100-50h46l100 50h62l75 38M0 176l91-46h49l104-52h32l104 52h49l91 46"/>
+    <path stroke-dasharray="2 5" opacity=".55" d="M0 92h520"/>
+    <path stroke-width="1.5" d="M0 124 64 92h75l55 27h132l55-27h75l64 32"/>
+  </g>
+  <use href="#point" x="151" y="98"/>
+  <use href="#point" x="369" y="98"/>
+  <use href="#point" x="62" y="93"/>
+  <use href="#point" x="458" y="93"/>
+  <g transform="translate(260 67)">
+    <ellipse cy="36" rx="152" ry="97" fill="url(#light)" opacity=".38"/>
+    <use href="#sheet" y="49"/>
+    <use href="#sheet" y="25"/>
+    <use href="#sheet"/>
+    <path d="M0 23C-11 17-39 7-39-4c0-11 24-17 39-6 15-11 39-5 39 6C39 7 11 17 0 23Z" fill="url(#rim)" stroke="#fff"/>
+    <use href="#point" x="-68" y="12.5"/>
+    <use href="#point" x="68" y="37.5"/>
+    <use href="#point" y="93"/>
+  </g>
+  <g fill="#1b1b21" stroke="#ababba">
+    <circle cx="102" cy="92" r="28"/>
+    <circle cx="418" cy="92" r="28"/>
+  </g>
+  <g stroke="#efeff6" stroke-width="1.8" stroke-linecap="round">
+    <ellipse cx="102" cy="83" rx="11" ry="4.5"/>
+    <path d="M91 83v18a11 4.5 0 0 0 22 0V83M91 92a11 4.5 0 0 0 22 0"/>
+    <rect x="407" y="89" width="22" height="16" rx="3"/>
+    <path d="M411 89v-4a7 7 0 0 1 14 0v4m-7 6v4"/>
+  </g>
+</svg>

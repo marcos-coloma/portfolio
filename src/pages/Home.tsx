@@ -109,7 +109,7 @@ export function Home() {
               )
             }
           >
-            <ProjectList entries={featured} />
+            <ProjectList entries={featured} variant="featured" />
           </Section>
         )}
         {isVisible('skills') && (

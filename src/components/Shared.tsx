@@ -74,37 +74,53 @@ export function Tags({ items }: { items: string[] }) {
 }
 export function ProjectList({
   entries,
-  heading: Heading = 'h3',
+  variant,
 }: {
   entries: Project[]
-  heading?: 'h2' | 'h3'
+  variant: 'featured' | 'catalog'
 }) {
   const { translate } = useCopy()
   const location = useLocation()
+  const Heading = variant === 'featured' ? 'h3' : 'h2'
   return (
     <div className={styles.grid}>
       {entries.map((project) => {
+        const highlight = variant === 'featured' && project.highlight
+        const id = 'project-' + project.slug
         const Icon =
           project.icon === 'database' ? Database : project.icon === 'network' ? RadioTower : Layers
         return (
           <Link
-            className={styles.card}
+            className={highlight ? styles.card + ' ' + styles.featured : styles.card}
             key={project.slug}
-            id={'project-' + project.slug}
+            id={id}
             to={'/projects/' + project.slug}
             state={{
               sourceKey: location.key,
-              focusId: 'project-' + project.slug,
-              projectList: location.pathname === '/' ? 'home' : 'catalog',
+              focusId: id,
+              projectList: variant === 'featured' ? 'home' : 'catalog',
             }}
           >
-            <Icon className={styles.icon} />
+            {highlight ? (
+              <img
+                className={styles.illustration}
+                src={highlight.illustration}
+                alt=""
+                width="520"
+                height="184"
+              />
+            ) : (
+              <Icon className={styles.icon} />
+            )}
             <div>
-              <Heading>{translate(project.title)}</Heading>
-              <p>{translate(project.summary)}</p>
+              <Heading>
+                {translate(project.title)}
+                {highlight && <ArrowUpRight className={styles.arrow} />}
+              </Heading>
+              <p>{translate(highlight ? highlight.description : project.summary)}</p>
               <Tags items={project.technologies.slice(0, 4)} />
             </div>
-            <ArrowUpRight className={styles.arrow} />
+            {!highlight && <ArrowUpRight className={styles.arrow} />}
           </Link>
         )
       })}

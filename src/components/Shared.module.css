@@ -102,9 +102,8 @@
     background-color 0.2s,
     transform 0.2s;
 }
-.card:hover {
+.card:is(:hover, :focus-visible) {
   border-color: #74747c;
-  transform: translateY(-3px);
 }
 .card:only-child {
   grid-column: 1 / -1;
@@ -127,8 +126,13 @@
   height: 25px;
   transition: transform 0.22s;
 }
-.card:hover .arrow {
-  transform: translate(2px, -2px);
+@media (prefers-reduced-motion: no-preference) {
+  .card:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .card:is(:hover, :focus-visible) .arrow {
+    transform: translate(2px, -2px);
+  }
 }
 .card :is(h2, h3) {
   font-size: var(--type-subheading);
@@ -233,5 +237,67 @@
   }
   .heading h2:before {
     display: none;
+  }
+}
+.featured {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  background:
+    radial-gradient(ellipse 72% 51% at 50% 12%, #24242c, transparent),
+    linear-gradient(120deg, var(--surface), #101012);
+}
+.illustration {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 14vw, 212px);
+  object-fit: contain;
+  margin-top: 12px;
+  background-image: radial-gradient(#d4d4f01a 0.8px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center;
+  mask-image: linear-gradient(transparent, black 10% 90%, transparent);
+}
+.featured > div {
+  container-type: inline-size;
+  padding: var(--gap-heading) var(--gap-block) var(--gap-block);
+}
+.featured h3 {
+  position: relative;
+  padding-right: 34px;
+}
+.featured .arrow {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: min(1.3em, 25px);
+  height: min(1.3em, 25px);
+}
+.featured p {
+  max-width: 65ch;
+  margin-bottom: var(--gap-heading);
+}
+@container (17rem <= width < 19.5rem) {
+  .featured .tags li {
+    padding-inline: clamp(0.3em, 12.5cqi - 1.875rem, 0.625em);
+  }
+}
+@container (width <= 47.5rem) {
+  .illustration {
+    height: clamp(96px, 30vw, 166px);
+  }
+  .featured > div {
+    padding: var(--gap-heading) 20px 20px;
+  }
+}
+@container (width > 47.5rem) {
+  .featured:only-child {
+    flex-direction: row;
+  }
+  .featured:only-child .illustration {
+    width: 43%;
+    margin: 0;
   }
 }
