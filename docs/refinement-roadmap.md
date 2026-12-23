@@ -13,8 +13,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 04 | Diferenciar proyectos destacados | Integrada en `develop` | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
 | 05 | Mejorar lectura de fichas | Integrada en `develop` | Muy alta | Alta | 04 | `feat/project-details` |
 | 06 | Rediseñar diagramas técnicos | Integrada en `develop` | Alta | Alta | 05 | `feat/architecture-diagrams` |
-| 07 | Priorizar conocimientos | Verificada en rama | Alta | Media | 03 | `refactor/skills-section` |
-| 08 | Personalizar la biografía | Pendiente | Media | Media | 07 | `refactor/about-section` |
+| 07 | Priorizar conocimientos | Integrada en `develop` | Alta | Media | 03 | `refactor/skills-section` |
+| 08 | Personalizar la biografía | Verificada en rama | Media | Media | 07 | `refactor/about-section` |
 | 09 | Adaptar ventanas de poca altura | Pendiente | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
 | 10 | Afinar contacto y pie | Pendiente | Media | Baja | 02, 03 | `feat/contact-improvements` |
 | 11 | Revisar movimiento secundario | Pendiente | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
@@ -125,6 +125,10 @@ Pasaron lint, tipos, compilación, 12 pruebas unitarias y 41 de navegador. Se re
 - **Alcance.** Diferenciar la biografía de la introducción y conservar la formación y la ubicación.
 - **Aceptación.** Cada párrafo aporta información confirmada por Marcos. El inglés preserva el sentido de la versión en español.
 - **Pruebas.** Revisión editorial de ambas versiones, legibilidad móvil y comportamiento sin datos opcionales.
+
+**Resultado · `96149668a0`.** La biografía conserva el texto aprobado por Marcos en dos párrafos y su traducción al inglés. La presentación en negrita abre el primer párrafo. El segundo describe el final de la carrera y la búsqueda de una oportunidad profesional. Se mantienen la formación y la ubicación.
+
+Pasaron lint, tipos, compilación, 12 pruebas unitarias y 41 de navegador. En Edge se comprobó la coincidencia exacta del español y se revisaron ambos idiomas en cinco anchos entre 320 y 1440 px con texto al 100 % y al 200 %. También se verificaron la navegación por teclado y las variantes sin ubicación, sin formación y sin ambas. La revisión móvil fue emulada.
 
 ### 09 · Formato horizontal
 

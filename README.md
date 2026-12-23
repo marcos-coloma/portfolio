@@ -93,7 +93,7 @@ Los dos proyectos iniciales se contrastaron con los README de [Web II](https://g
 
 - En `src/content/skills.ts`, `skills` agrupa las competencias principales, las complementarias y las áreas de interés. Agregá cada tema a `entries` con `area` e `items`. Los grupos vacíos se ocultan. Las tres áreas de la portada se editan en `interests`.
 - Para vincular una aplicación concreta, agregá `example` con el `slug` del proyecto y un `label` bilingüe. El enlace solo aparece si el proyecto existe y está publicado. Al volver a Conocimientos se recuperan el foco del enlace y la posición de lectura.
-- En `src/content/profile.ts` editá la biografía y `education`. La primera formación alimenta el subtítulo académico.
+- En `src/content/profile.ts`, cada entrada de `profile.bio` es un párrafo en español e inglés. El nombre se agrega en negrita al comienzo del primero. La primera entrada de `education` alimenta el subtítulo académico.
 - Para mostrar experiencia, incorporá en `experience` un objeto con `role: copy(...)`, `organization` y `summary: copy(...)`. Cuando el arreglo está vacío también se oculta su enlace en el menú.
 
 ### Escenas y movimiento
