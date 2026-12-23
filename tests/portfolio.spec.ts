@@ -544,6 +544,46 @@ test('the network reacts to proximity and all canvases pause off screen or with 
 })
 test.describe('touch interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 393, height: 852 } })
+  test('rotation keeps the selected section and its menu accessible', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const portrait = { width: 393, height: 852 }
+    const landscape = { width: 852, height: 393 }
+    await page.setViewportSize(landscape)
+    const cue = page.locator('#inicio a')
+    await expect(cue).toBeInViewport({ ratio: 1 })
+    await cue.tap()
+    const projects = page.locator('#proyectos')
+    await expect(projects).toBeFocused()
+    const trigger = page.locator('button[aria-controls="main-nav"]')
+    const links = page.locator('#main-nav a')
+    await trigger.tap()
+    for (const size of [landscape, portrait, landscape]) {
+      await page.setViewportSize(size)
+      await expect
+        .poll(() =>
+          projects.evaluate((el) =>
+            Math.abs(
+              el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop),
+            ),
+          ),
+        )
+        .toBeLessThanOrEqual(1)
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      await expect(links).toHaveCount(4)
+      for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 })
+      const rows = await links.evaluateAll((items) =>
+        items.map((el) => el.getBoundingClientRect().top),
+      )
+      expect(new Set(rows).size).toBe(size === portrait ? 4 : 2)
+    }
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+    await expect(page.locator('#main-nav')).toBeHidden()
+    await trigger.tap()
+    await links.last().tap()
+    await expect(page.locator('#contacto')).toBeFocused()
+  })
   test('tapping a featured illustration opens the corresponding detail', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -590,8 +630,10 @@ for (const [width, height] of [
   [390, 844],
   [393, 852],
   [430, 932],
+  [568, 320],
   [667, 375],
   [768, 1024],
+  [844, 390],
   [1024, 768],
   [1366, 768],
   [1440, 900],
@@ -617,14 +659,28 @@ for (const [width, height] of [
             items.map((item) => item.getBoundingClientRect().top),
           )
           expect(new Set(row).size).toBe(1)
-          await expect(page.locator('#inicio li p:visible')).toHaveCount(width <= 760 ? 0 : 3)
-          if (width <= 760) {
+          const shortLandscape = width > height && height <= 540
+          await expect(page.locator('#inicio li p:visible')).toHaveCount(
+            width <= 760 || shortLandscape ? 0 : 3,
+          )
+          if (width <= 760 || shortLandscape) {
             await expect(page.locator('#inicio li h2:visible')).toHaveCount(3)
             const scene = page.locator('#inicio canvas').first()
             await expect(scene).toHaveCSS('position', 'absolute')
             const bounds = await scene.boundingBox()
             expect(bounds!.y).toBe(0)
-            expect(bounds!.height).toBeLessThan(row[0] + 5)
+            if (shortLandscape) {
+              expect(bounds!.height).toBe(height)
+              const cue = page.locator('#inicio a')
+              await expect(cue).toBeInViewport({ ratio: 1 })
+              const arrow = await cue.boundingBox()
+              for (const title of await interests.locator('h2').all()) {
+                const box = await title.boundingBox()
+                expect(box!.y + box!.height).toBeLessThanOrEqual(arrow!.y)
+              }
+            } else {
+              expect(bounds!.height).toBeLessThan(row[0] + 5)
+            }
           }
         }
         const overflow = await page.evaluate(

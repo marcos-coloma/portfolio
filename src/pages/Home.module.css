@@ -416,6 +416,8 @@
     background: linear-gradient(90deg, var(--bg) 10%, #0a0a0cea 84%, transparent);
     mask-image: linear-gradient(transparent, black 25% 79%, transparent);
   }
+}
+@media (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
   .interests {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -503,6 +505,75 @@
   }
   .intro {
     margin-top: 18px;
+  }
+}
+@media (orientation: landscape) and (min-width: 761px) and (541px <= height <= 680px) {
+  .content {
+    padding-block: 6svh 14svh;
+  }
+  .intro {
+    margin-top: 3svh;
+  }
+  .interests {
+    margin-top: 6svh;
+  }
+}
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 540px) {
+  .content {
+    padding-block: 4svh 50px;
+    justify-content: center;
+  }
+  .content h1 {
+    font-size: clamp(2rem, min(6.6vw, 12svh), 3.7rem);
+    max-width: 72%;
+  }
+  .content h1:before {
+    width: 2.8rem;
+    height: 3px;
+    margin-bottom: 0.55rem;
+  }
+  .role {
+    font-size: clamp(1.25rem, 6svh, 1.7rem);
+    margin-top: 1.8svh;
+  }
+  .student {
+    font-size: clamp(0.84rem, 1.8vw, 1rem);
+    margin-top: 1svh;
+    line-height: 1.4;
+    max-width: 55vw;
+  }
+  .intro {
+    margin-block: 3.5svh 0;
+    max-width: min(55vw, 26em);
+    padding-left: 0.85em;
+    border-width: 2px;
+    font-size: clamp(0.92rem, 1.9vw, 1.08rem);
+    line-height: 1.42;
+    text-wrap: balance;
+  }
+  .intro::before {
+    content: none;
+  }
+  .interests {
+    grid-template-columns: 1fr 1fr 1.45fr;
+    width: min(59vw, 32rem);
+    margin-top: 5.5svh;
+  }
+  .interests svg {
+    width: clamp(20px, 5.8svh, 26px);
+    margin-bottom: 5px;
+  }
+  .interests h2 {
+    font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+  }
+  .scrollCue {
+    bottom: 0;
+  }
+  @container (width < 30rem) {
+    .interests {
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }
 @media (max-width: 360px) {

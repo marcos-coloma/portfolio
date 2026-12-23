@@ -36,9 +36,20 @@ function Navigation() {
     const elements = visibleSections
       .map((section) => document.getElementById(section.id))
       .filter((el) => el !== null)
+    const anchor = elements.find((el) => '#' + el.id === hash)
+    const landscape = window.matchMedia('(orientation: landscape)')
+    let wasLandscape = landscape.matches
+    let aligned = false
     let frame = 0
     function update() {
       frame = 0
+      // Keep a section aligned across rotation only while the reader is still at its anchor.
+      if (anchor) {
+        if (wasLandscape !== landscape.matches && aligned) anchor.scrollIntoView()
+        wasLandscape = landscape.matches
+        const margin = parseFloat(getComputedStyle(anchor).scrollMarginTop)
+        aligned = Math.abs(anchor.getBoundingClientRect().top - margin) <= 1
+      }
       setShowHeader(!hero || hero.getBoundingClientRect().bottom <= window.innerHeight * 0.25)
       const bottom =
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2

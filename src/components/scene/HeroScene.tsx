@@ -15,7 +15,9 @@ export function HeroScene() {
     if (!land || !net) return
     return animate(
       scene,
-      (view) => {
+      (viewport) => {
+        const layout = getComputedStyle(scene)
+        const view = { ...viewport, mobile: Boolean(layout.getPropertyValue('--portrait-scene')) }
         const { w, h, mobile } = view
         fit(land, view)
         fit(net, view)
@@ -25,7 +27,7 @@ export function HeroScene() {
           land.translate(-width, -height)
           net.scale(w / mobileView.width, h / mobileView.height)
         } else {
-          const inline = getComputedStyle(scene).position === 'relative'
+          const inline = layout.position === 'relative'
           const offset = inline ? 735 : 0
           for (const ctx of [land, net]) {
             ctx.scale(w / (width - offset), h / height)

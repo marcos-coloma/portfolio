@@ -208,6 +208,20 @@
     width: 36px;
     height: 2px;
   }
+  @media (orientation: landscape) and (max-height: 540px) {
+    @container (width >= 30rem) {
+      .nav[data-open='true'] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 0;
+        overscroll-behavior: contain;
+      }
+    }
+    .nav a {
+      min-height: 48px;
+      height: auto;
+    }
+  }
 }
 @container (width < 15rem) {
   .bar {

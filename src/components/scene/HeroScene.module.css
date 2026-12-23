@@ -105,8 +105,9 @@
     background: none;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and ((orientation: portrait) or (width < 500px) or (height > 540px)) {
   .scene {
+    --portrait-scene: 1;
     bottom: calc(var(--interest-inset) + var(--interest-height, 74px));
     z-index: -2;
     background:
@@ -125,9 +126,25 @@
   .scene[data-ready]::after {
     background: none;
   }
+  @media (max-height: 720px) {
+    .network {
+      mask-image: linear-gradient(transparent, #0004 24%, #0009 47%, black 69%);
+    }
+  }
 }
-@media (max-width: 760px) and (max-height: 720px) {
+@media (orientation: landscape) and (min-width: 500px) and (max-height: 540px) {
+  .scene:before {
+    background:
+      radial-gradient(ellipse 32% 28% at 42% 77%, var(--bg) 30%, transparent),
+      linear-gradient(90deg, var(--bg) 12%, #0a0a0ced 47%, transparent 72%),
+      linear-gradient(var(--bg), transparent 26%);
+  }
   .network {
-    mask-image: linear-gradient(transparent, #0004 24%, #0009 47%, black 69%);
+    mask-image: linear-gradient(90deg, transparent 50%, black 68%);
+  }
+  @container (width < 30rem) {
+    .scene[data-ready]::after {
+      background: linear-gradient(transparent 55%, var(--bg) 78%);
+    }
   }
 }
