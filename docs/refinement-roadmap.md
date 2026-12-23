@@ -11,8 +11,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 02 | Simplificar navegación y retornos | Integrada en `develop` | Alta | Baja | 00 | `fix/navigation-consistency` |
 | 03 | Unificar tipografía y espacios | Integrada en `develop` | Alta | Media | 00 | `refactor/design-system` |
 | 04 | Diferenciar proyectos destacados | Integrada en `develop` | Muy alta | Alta | 02, 03 | `feat/featured-projects` |
-| 05 | Mejorar lectura de fichas | Verificada en rama | Muy alta | Alta | 04 | `feat/project-details` |
-| 06 | Rediseñar diagramas técnicos | Pendiente | Alta | Alta | 05 | `feat/architecture-diagrams` |
+| 05 | Mejorar lectura de fichas | Integrada en `develop` | Muy alta | Alta | 04 | `feat/project-details` |
+| 06 | Rediseñar diagramas técnicos | Verificada en rama | Alta | Alta | 05 | `feat/architecture-diagrams` |
 | 07 | Priorizar conocimientos | Pendiente | Alta | Media | 03 | `refactor/skills-section` |
 | 08 | Personalizar la biografía | Pendiente | Media | Media | 07 | `refactor/about-section` |
 | 09 | Adaptar ventanas de poca altura | Pendiente | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
@@ -103,6 +103,12 @@ Pasaron lint, tipos, compilación, 12 pruebas unitarias y 37 de navegador. Se co
 - **Alcance.** A4. Adaptar cada flujo al sistema que describe. Evaluar un servidor compartido para los canales de Realtime Collaboration.
 - **Aceptación.** El lector distingue participantes, servidor, ranking y catálogo. Se conservan el sentido y el propósito de cada conexión, también sin animación y mediante texto.
 - **Pruebas.** Contrastar ambos diagramas con las fichas. Comparar la altura móvil con los 669 px de referencia y revisar el ancho alrededor de 850 px, etiquetas en inglés y lectura asistida.
+
+**Resultado · `9ceee585e5`.** Cada diagrama muestra un servidor compartido. La API distingue el acceso al catálogo de la escritura en PostgreSQL. En Realtime, la pantalla recibe el estado por SSE y ordena los productos por votos. Se corrigió esta explicación en la tarjeta y la ficha tras revisar `docs/protocol.md`, `SSEBroadcaster.ts` y `RankingList.tsx` del proyecto.
+
+En 393 × 852 ambos diagramas miden 368 px de alto. Realtime medía 669 px en la auditoría original y 662 px en la etapa 05. La API medía 573 px en la etapa 05. En 1440 px el nuevo diseño ocupa 323 px de alto, frente a 241 y 174 px respectivamente.
+
+Pasaron lint, tipos, compilación, 12 pruebas unitarias y 39 de navegador. En Edge se probaron 14 anchos entre 320 y 1440 px, incluidos 849, 850 y 851 px, en ES y EN con fuente raíz al 100 %, 125 % y 200 %. Se revisaron las descripciones en el árbol de accesibilidad y la presentación con movimiento reducido y colores forzados. La comprobación móvil fue emulada y quedó pendiente la escucha con un lector de pantalla real.
 
 ### 07 · Conocimientos
 

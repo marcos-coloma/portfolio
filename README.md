@@ -62,11 +62,17 @@ Agregá una entrada a `projects` en `src/content/projects.ts`, siguiendo el tipo
 
 1. Elegí un `slug` único en minúsculas con letras, números y guiones. Se usa en `/projects/:slug`.
 2. Completá título, categoría, resumen y detalle en ambos idiomas. Elegí hasta cuatro tecnologías para `cardTechnologies`. En `details.stack`, agrupá todas las tecnologías por función e incluí las de la tarjeta. Cada grupo tiene un nombre bilingüe en `group` y una lista de herramientas en `items`.
-3. Planteá el problema en `details.context`. La primera entrada de `details.decisions` es obligatoria y explica la solución al comienzo de la ficha. Usá las siguientes para explicar otras decisiones, sus motivos y las limitaciones reales. En `details.flows`, cada fila describe una secuencia de nodos. Usá `twoWay: true` para una comunicación bidireccional.
+3. Planteá el problema en `details.context`. La primera entrada de `details.decisions` es obligatoria y explica la solución al comienzo de la ficha. Usá las siguientes para explicar otras decisiones, sus motivos y las limitaciones reales.
 4. Incluí solo los enlaces comprobados en `links`. La imagen y su texto alternativo bilingüe son opcionales.
 5. Con `published: true` el proyecto tiene página y aparece en `/projects`. Con `featured: true` también aparece en la portada si está publicado. Un slug desconocido o despublicado muestra la página 404.
 
 En un destacado podés agregar `highlight`. Usá `description` para explicar en ambos idiomas qué problema resuelve el proyecto y cómo lo hace. En `illustration` usá la URL de un SVG local importado desde [illustrations](src/content/illustrations), con proporción 520 × 184. La ilustración acompaña lo que ya explica el texto. Si omitís `highlight`, el inicio usa la tarjeta compacta del catálogo con su icono y resumen. La imagen de la ficha se configura por separado en `image`.
+
+Describí la arquitectura en `details.architecture`. El diagrama opcional `details.diagram` representa un servidor con una entrada, una salida y un catálogo externo. Si el proyecto tiene otra estructura, podés dejar solo el texto.
+
+- Usá `name` y `role` para identificar cada nodo en ES y EN. El servidor se define una sola vez en `server`.
+- `input` apunta al servidor. `output` y `catalog` parten del servidor. Cada conexión indica su icono en `icon`, el canal en `via` y, si corresponde, `twoWay: true` para mostrar ambas direcciones.
+- Escribí una `description` bilingüe por conexión que identifique origen, destino, canal y datos intercambiados. Este texto se usa con lectores de pantalla y cuando la ampliación deja menos de 16 rem de ancho.
 
 La selección de [proyectos](src/app/sections.ts) determina qué accesos se muestran en el inicio.
 

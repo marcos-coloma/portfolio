@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 05
+# Sistema de diseño · Etapa 06
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala, las tarjetas y las fichas de las [etapas 03 a 05](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge la escala, las tarjetas, las fichas y los diagramas de las [etapas 03 a 06](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -11,8 +11,8 @@ La presentación pone el nombre de Marcos Coloma a la izquierda y deja que la re
 | Variable | Valor | Uso |
 | --- | --- | --- |
 | `--bg` | `#0a0a0c` | Fondo de página y transición del paisaje |
-| `--surface` | `#121215` | Tarjetas y diagramas |
-| `--raised` | `#1b1b20` | Etiquetas tecnológicas y nodos de los diagramas |
+| `--surface` | `#121215` | Tarjetas |
+| `--raised` | `#1b1b20` | Etiquetas tecnológicas y controles activos |
 | `--border` | `#323237` | Contornos |
 | `--rule` | `#26262b` | Separación entre filas |
 | `--white` | `#f7f7f9` | Títulos y foco |
@@ -53,7 +53,7 @@ Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` so
 | Hasta 1200 px | Se reducen el nombre y los espacios de la portada. La red ajusta su encuadre por debajo de 1200 px. |
 | Desde 761 px en formato cuadrado o vertical | El paisaje ocupa su propio espacio entre descripción y áreas. |
 | Contenedor de hasta 56,25 rem | La navegación contextual se despliega mediante un botón de menú. |
-| Contenedor de hasta 53,125 rem | Los flujos de arquitectura se leen en vertical y las decisiones pasan a una columna. |
+| Contenedor de hasta 53,125 rem | Las decisiones pasan a una columna. |
 | Contenedor de hasta 47,5 rem | Proyectos, conocimientos, biografía y contacto pasan a una columna. |
 | Hasta 760 px | Nombre en dos líneas, red sobre el margen derecho y tres áreas con icono y título. |
 | Hasta 760 px y altura de 720 px o menos | El nombre vuelve a una línea. |
@@ -77,6 +77,12 @@ Las decisiones restantes relacionan cada título con su explicación. Las funcio
 
 La arquitectura cierra el contenido técnico. El enlace al siguiente proyecto identifica el destino por su título. El botón Atrás del navegador vuelve a la ficha anterior y recupera el foco del enlace utilizado. El retorno a la lista lleva a la tarjeta original.
 
+## Diagramas de arquitectura
+
+Cada sistema tiene un servidor central resaltado. Las flechas indican el sentido de los datos representados. En la API se sigue la solicitud HTTP hasta Spring Boot y la escritura de favoritos en PostgreSQL mediante JPA. En Realtime, WebSocket permite enviar acciones y recibir cambios. SSE entrega el estado a la pantalla, que ordena los productos por votos. En ambos casos la rama de DummyJSON muestra la consulta y la respuesta del catálogo.
+
+Desde 47 rem de ancho disponible, el recorrido principal se lee de izquierda a derecha y el catálogo queda debajo del servidor. Con menos espacio, la entrada aparece arriba y las dos ramas se alinean debajo. Las etiquetas se mantienen horizontales. Por debajo de 16 rem se muestran las tres descripciones que también usan los lectores de pantalla. El gráfico es estático y sus flechas e iconos adoptan el color del texto del sistema en modo de colores forzados.
+
 ## Componentes y comportamiento
 
 | Componente | Responsabilidad |
@@ -84,7 +90,8 @@ La arquitectura cierra el contenido técnico. El enlace al siguiente proyecto id
 | [Layout](../src/components/Layout.tsx) | Idioma, cabecera contextual, menú, restauración del desplazamiento, foco y pie. |
 | [Home](../src/pages/Home.tsx) | Presentación, accesos, áreas de interés, conocimientos, biografía, formación y contacto. |
 | [Shared](../src/components/Shared.tsx) | Encabezados de sección, tarjetas enlazadas y etiquetas. La tarjeta muestra hasta cuatro tecnologías seleccionadas. |
-| [Projects](../src/pages/Projects.tsx) | Catálogo, fichas técnicas, diagramas direccionales y vista 404. |
+| [Projects](../src/pages/Projects.tsx) | Catálogo, fichas técnicas, navegación entre proyectos y vista 404. |
+| [ArchitectureDiagram](../src/components/ArchitectureDiagram.tsx) | Nodos y canales de cada sistema, flechas y descripción textual equivalente. |
 | [HeroScene](../src/components/scene/HeroScene.tsx) | Dos superficies Canvas 2D para el terreno y la red. |
 | [Ambient](../src/components/scene/Ambient.tsx) y [ClosingLandscape](../src/components/scene/ClosingLandscape.tsx) | Curvas y conexiones laterales en las secciones, paisaje invertido en el cierre. |
 
