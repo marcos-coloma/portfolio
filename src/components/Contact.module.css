@@ -37,7 +37,7 @@ h3 + .profiles {
 }
 .profiles svg {
   color: var(--silver);
-  transition: transform 0.2s;
+  transition: transform var(--feedback);
 }
 .method {
   display: grid;
@@ -77,8 +77,10 @@ h3 + .profiles {
   text-underline-offset: 0.24em;
   text-decoration-thickness: 1px;
 }
-.profiles a:is(:hover, :focus-visible) svg {
-  transform: translate(2px, -2px);
+@media (prefers-reduced-motion: no-preference) {
+  .profiles a:is(:hover, :focus-visible) svg {
+    transform: translate(2px, -2px);
+  }
 }
 .copy {
   position: relative;

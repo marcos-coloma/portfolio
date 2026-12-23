@@ -37,9 +37,8 @@ export function Section({
       return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return
-        element.dataset.entered = 'true'
-        observer.disconnect()
+        element.dataset.entered = String(entry.isIntersecting)
+        if (entry.isIntersecting) observer.disconnect()
       },
       { rootMargin: '0px 0px -32px' },
     )

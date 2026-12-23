@@ -72,15 +72,38 @@
 }
 .scrollCue svg {
   stroke-width: 1.4;
-  transition: transform 0.2s;
+  transition: transform var(--feedback);
 }
 .scrollCue:is(:hover, :focus-visible) {
   color: var(--white);
   background-color: #ffffff0d;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scrollCue:hover svg {
-    transform: translateY(3px);
+  .content > :where(h1, p, .interests) {
+    transition:
+      opacity var(--entrance),
+      translate var(--entrance);
+  }
+  .role,
+  .student {
+    transition-delay: 60ms;
+  }
+  .intro {
+    transition-delay: 120ms;
+  }
+  .interests {
+    transition-delay: 180ms;
+  }
+  @starting-style {
+    .content > :where(h1, p, .interests) {
+      opacity: 0.68;
+    }
+    .content > :where(h1, p) {
+      translate: 0 min(8px, 1svh);
+    }
+  }
+  .scrollCue:is(:hover, :focus-visible) svg {
+    transform: translateY(2px);
   }
 }
 .interests {

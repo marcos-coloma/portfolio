@@ -31,31 +31,24 @@
   background-image: url('/scene/connections.svg');
   mask-image: linear-gradient(90deg, black, #0003 6%, transparent 24% 76%, #0003 94%, black);
 }
-@keyframes enter {
-  from {
-    opacity: 0.32;
-    translate: 0 16px;
-  }
-}
-@keyframes drawLine {
-  from {
-    scale: 0 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .section[id] .ambient[data-visible] {
     background-image: none;
   }
-  .section[data-entered] .heading,
-  .section[data-entered] .card {
-    animation: enter 0.52s ease-out backwards;
+  /* Keep the links, focus rings and reading text stationary. */
+  .section[data-entered='false'] .heading h2,
+  .section[data-entered='false'] .illustration {
+    opacity: 0.64;
+    translate: 0 8px;
   }
-  .section[data-entered] .heading h2:before {
-    transform-origin: left;
-    animation: drawLine 0.55s ease-out;
+  .section[data-entered='true'] .heading h2,
+  .section[data-entered='true'] .illustration {
+    transition:
+      opacity var(--entrance),
+      translate var(--entrance);
   }
-  .section[data-entered] .card:nth-child(even) {
-    animation-delay: 80ms;
+  .section[data-entered='true'] .card:nth-child(even) .illustration {
+    transition-delay: 60ms;
   }
 }
 .heading,
@@ -97,10 +90,6 @@
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: linear-gradient(115deg, var(--surface), #101012);
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    transform 0.2s;
 }
 .card:is(:hover, :focus-visible) {
   border-color: #74747c;
@@ -124,12 +113,9 @@
 .arrow {
   width: 25px;
   height: 25px;
-  transition: transform 0.22s;
+  transition: transform var(--feedback);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card:is(:hover, :focus-visible) {
-    transform: translateY(-3px);
-  }
   .card:is(:hover, :focus-visible) .arrow {
     transform: translate(2px, -2px);
   }

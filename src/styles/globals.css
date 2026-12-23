@@ -40,6 +40,8 @@
   --header: clamp(68px, 4.55vw, 82px);
   --gap-footer: clamp(64px, 6.6vw, 112px);
   --radius: 16px;
+  --feedback: 240ms cubic-bezier(0.25, 0.65, 0.35, 1);
+  --entrance: 520ms cubic-bezier(0.22, 0.7, 0.32, 1);
   font-family: Inter, system-ui, sans-serif;
   font-synthesis: none;
   color: var(--white);
@@ -95,10 +97,10 @@ svg {
 button,
 a {
   transition:
-    background-color 0.18s,
-    border-color 0.18s,
-    color 0.18s,
-    box-shadow 0.18s;
+    background-color var(--feedback),
+    border-color var(--feedback),
+    color var(--feedback),
+    box-shadow var(--feedback);
 }
 :focus-visible {
   outline: 2px solid var(--white);
@@ -155,7 +157,7 @@ main {
 }
 .inline svg {
   width: 19px;
-  transition: transform 0.2s;
+  transition: transform var(--feedback);
 }
 .inline:hover {
   color: var(--white);

@@ -11,15 +11,14 @@
 .header[data-contextual='true'] {
   position: fixed;
   inset-inline: 0;
-  animation: reveal 200ms ease-out;
+  transition: opacity var(--feedback);
 }
 .header[data-contextual='true'] ~ main {
   --covered-top: var(--header);
 }
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
+@starting-style {
+  .header[data-contextual='true'] {
+    opacity: 0.5;
   }
 }
 .floating {
@@ -85,14 +84,14 @@
   opacity: 0;
   transform: scaleX(0.25);
   transition:
-    transform 0.22s,
-    opacity 0.22s;
+    transform var(--feedback),
+    opacity var(--feedback);
 }
-.nav a:hover,
+.nav a:is(:hover, :focus-visible),
 .nav a[aria-current] {
   color: white;
 }
-.nav a:hover:after,
+.nav a:is(:hover, :focus-visible):after,
 .nav a[aria-current]:after {
   opacity: 1;
   transform: scaleX(1);
@@ -160,15 +159,17 @@
   font-weight: 510;
 }
 .footer a svg {
-  transition: transform 0.2s;
+  transition: transform var(--feedback);
 }
 .footer a:is(:hover, :focus-visible) {
   color: var(--white);
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.footer a:is(:hover, :focus-visible) svg {
-  transform: translateY(-3px);
+@media (prefers-reduced-motion: no-preference) {
+  .footer a:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px);
+  }
 }
 @media (max-width: 1090px) {
   .nav {
@@ -211,6 +212,12 @@
   }
   .nav[data-open='true'] {
     display: block;
+    transition: opacity var(--feedback);
+  }
+  @starting-style {
+    .nav[data-open='true'] {
+      opacity: 0.65;
+    }
   }
   .nav a {
     height: 54px;

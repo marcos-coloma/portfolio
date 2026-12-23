@@ -91,14 +91,8 @@ test('project cards restore home focus and scroll through browser history', asyn
   await page.locator('#inicio a[href="/#proyectos"]').click()
   await expect(page.locator('#proyectos')).toBeFocused()
   await expect(page.locator('nav [aria-current]')).toHaveText('Proyectos')
-  // Let the heading settle so Playwright doesn't re-scroll the moving link during click().
   const projects = page.locator('#proyectos')
   await expect(projects).toHaveAttribute('data-entered', 'true')
-  await projects.evaluate(async (section) => {
-    await Promise.all(
-      section.getAnimations({ subtree: true }).map((animation) => animation.finished),
-    )
-  })
   await expect(projects.getByRole('heading', { level: 2 })).toHaveText('Proyectos')
   await expect(projects.getByRole('link', { name: 'Ver todos' })).toHaveCount(0)
   const card = projects.locator('a[href="/projects/realtime-collaboration"]')
@@ -421,6 +415,34 @@ test('sections enter once and the closing landscape is decorative', async ({ pag
   await expect(page.locator('#contacto + canvas[aria-hidden=true]')).toBeInViewport()
   await expect(page.locator('#proyectos')).toHaveAttribute('data-entered', 'true')
 })
+test('rapid section changes keep the targets stable and respect motion changes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.locator('#inicio a').click()
+  const card = page.locator('#proyectos a').first()
+  await expect(card).toBeInViewport()
+  const start = await card.boundingBox()
+  await card.hover()
+  await card.focus()
+  await expect(card).toBeFocused()
+  expect(await card.boundingBox()).toEqual(start)
+  for (const id of ['contacto', 'conocimientos', 'sobre-mi', 'proyectos']) {
+    await page.locator('nav a[href="/#' + id + '"]').click()
+    await expect(page.locator('#' + id)).toBeFocused()
+    await expect(page.locator('#' + id + '-title')).toBeInViewport()
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0)
+  await page.getByRole('link', { name: 'Inicio', exact: true }).click()
+  await expect(page.locator('#inicio')).toBeFocused()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('#inicio [data-visible=true]')).toHaveCount(1)
+  expect(
+    await page.locator('#inicio').evaluate((el) => el.getAnimations({ subtree: true }).length),
+  ).toBe(0)
+})
 // Observe actual canvas paints, including draws that don't use CSS animations.
 async function trackScene(page: import('@playwright/test').Page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -627,6 +649,8 @@ test('the network reacts to proximity and all canvases pause off screen or with 
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   )
   expect(await paints()).toBe(still)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect.poll(paints).toBeGreaterThan(still + 2)
 })
 test.describe('touch interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 393, height: 852 } })

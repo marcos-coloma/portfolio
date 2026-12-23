@@ -46,6 +46,16 @@
   height: 100%;
   display: block;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .scene canvas {
+    transition: opacity 780ms ease-out;
+  }
+  @starting-style {
+    .scene canvas {
+      opacity: 0.4;
+    }
+  }
+}
 /* The lower edge crosses the viewport when the last visible strip slides under the header. */
 .visibilityTarget {
   position: absolute;
