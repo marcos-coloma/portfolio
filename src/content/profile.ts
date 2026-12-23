@@ -6,8 +6,8 @@ export const profile = {
   role: 'Software Developer',
   location: 'Villa Mercedes, San Luis, Argentina',
   intro: copy(
-    'Me enfoco en backend y sistemas. También exploro la seguridad informática y la inteligencia artificial.',
-    'I focus on backend development and systems. I’m also exploring cybersecurity and artificial intelligence.',
+    'Me enfoco en backend y sistemas. Quiero profundizar en seguridad informática e inteligencia artificial.',
+    'I focus on backend development and systems. I’d like to deepen my knowledge of cybersecurity and artificial intelligence.',
   ),
   bio: copy(
     'Me interesa entender qué pasa detrás de una interfaz. Cuando trabajo en una API, pienso en cómo organizar los datos y dónde aplicar las reglas de negocio. En sistemas en tiempo real, me interesa cómo mantener sincronizadas varias pantallas cuando cambia el estado compartido.',

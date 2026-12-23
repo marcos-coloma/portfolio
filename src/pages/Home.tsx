@@ -4,8 +4,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BrainCircuit,
+  Compass,
   FileText,
   GraduationCap,
+  Layers,
   Mail,
   MapPin,
   Network,
@@ -21,9 +23,11 @@ import { HeroScene } from '../components/scene/HeroScene'
 import { ClosingLandscape } from '../components/scene/ClosingLandscape'
 import { experience, education, fullName, links, profile } from '../content/profile'
 import { interests, skills } from '../content/skills'
+import { findProject } from '../content/projects'
 import styles from './Home.module.css'
 
 const interestIcons = [Server, ShieldCheck, BrainCircuit]
+const skillIcons = { core: Server, supporting: Layers, interests: Compass }
 const nextSection = visibleSections.find(({ key }) => key !== 'projects' || featured.length > 0)
 const contactIcons = {
   github: GitBranch,
@@ -83,6 +87,52 @@ function Hero() {
   )
 }
 
+function Skills() {
+  const { t, translate } = useCopy()
+  const location = useLocation()
+  return (
+    <Section id="conocimientos" title={t('skills')}>
+      {skills.map(({ key, title, entries }) => {
+        if (!entries.length) return null
+        const Icon = skillIcons[key]
+        return (
+          <div key={key} className={styles.skillGroup} data-group={key}>
+            <h3>
+              <Icon aria-hidden="true" />
+              {translate(title)}
+            </h3>
+            <dl className={styles.skills}>
+              {entries.map(({ area, items, example }, index) => {
+                const text = typeof items === 'string' ? items : translate(items)
+                const id = 'skill-' + key + '-' + index
+                return (
+                  <div key={area.es}>
+                    <dt>{translate(area)}</dt>
+                    <dd>{text.replaceAll(' · ', '\u00a0· ')}</dd>
+                    {example && findProject(example.slug) && (
+                      <dd>
+                        <Link
+                          id={id}
+                          className="inline"
+                          to={'/projects/' + example.slug}
+                          state={{ sourceKey: location.key, focusId: id, projectList: 'skills' }}
+                        >
+                          {translate(example.label)}
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </dd>
+                    )}
+                  </div>
+                )
+              })}
+            </dl>
+          </div>
+        )
+      })}
+    </Section>
+  )
+}
+
 export function Home() {
   const { t, translate } = useCopy()
   const location = useLocation()
@@ -112,26 +162,7 @@ export function Home() {
             <ProjectList entries={featured} variant="featured" />
           </Section>
         )}
-        {isVisible('skills') && (
-          <Section id="conocimientos" title={t('skills')}>
-            <dl className={styles.skills}>
-              {skills.map(({ area, items, learning }) => (
-                <div key={area.es}>
-                  <dt>
-                    {translate(area)}
-                    {learning && <span>{t('learning')}</span>}
-                  </dt>
-                  <dd>
-                    {(typeof items === 'string' ? items : translate(items)).replaceAll(
-                      ' · ',
-                      '\u00a0· ',
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-        )}
+        {isVisible('skills') && <Skills />}
         {isVisible('about') && (
           <Section id="sobre-mi" title={t('about')}>
             <div className={styles.about}>

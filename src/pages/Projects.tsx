@@ -18,20 +18,25 @@ export function Catalog() {
     </div>
   )
 }
+const projectOrigins = new Map([
+  ['home', { to: projectsTarget, label: 'backProjects' }],
+  ['catalog', { to: '/projects', label: 'backCatalog' }],
+  ['skills', { to: '/#conocimientos', label: 'backSkills' }],
+] as const)
+
 function ProjectReturn() {
   const { t } = useCopy()
   const { state } = useLocation()
   const navigate = useNavigate()
-  const fromHome = state?.projectList === 'home'
-  const fromCatalog = state?.projectList === 'catalog'
+  const origin = projectOrigins.get(state?.projectList)
   return (
     <Link
       className="inline"
-      to={fromHome ? projectsTarget : '/projects'}
+      to={origin?.to ?? '/projects'}
       onClick={(event) => {
         // Only pop a known in-app entry. Keep native link behavior for new tabs.
         if (
-          (!fromHome && !fromCatalog) ||
+          !origin ||
           event.button !== 0 ||
           event.metaKey ||
           event.ctrlKey ||
@@ -44,7 +49,7 @@ function ProjectReturn() {
       }}
     >
       <ArrowLeft />
-      {t(fromHome ? 'backProjects' : fromCatalog ? 'backCatalog' : 'seeCatalog')}
+      {t(origin?.label ?? 'seeCatalog')}
     </Link>
   )
 }

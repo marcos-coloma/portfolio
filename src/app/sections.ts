@@ -17,7 +17,7 @@ export const { published, featured, showAllLink, projectsTarget } = projectNavig
 
 export const sections = [
   { id: 'proyectos', key: 'projects', visible: published.length > 0 },
-  { id: 'conocimientos', key: 'skills', visible: skills.length > 0 },
+  { id: 'conocimientos', key: 'skills', visible: skills.some((group) => group.entries.length > 0) },
   { id: 'sobre-mi', key: 'about', visible: Boolean(profile.bio) || education.length > 0 },
   { id: 'experiencia', key: 'experience', visible: experience.length > 0 },
   { id: 'contacto', key: 'contact', visible: links.length > 0 },

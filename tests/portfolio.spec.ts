@@ -355,6 +355,59 @@ async function trackScene(page: import('@playwright/test').Page) {
   await page.goto('/')
   await expect(page.locator('#inicio [data-ready=true]')).toHaveCount(1)
 }
+test('skills distinguish the main focus from future interests in both languages', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const section = page.locator('#conocimientos')
+  const groups = section.getByRole('heading', { level: 3 })
+  const interests = section.locator('[data-group="interests"]')
+  await expect(groups).toHaveText(['Backend y sistemas', 'Otras competencias', 'Áreas de interés'])
+  await expect(interests.locator('dt')).toHaveText([
+    'Seguridad informática',
+    'Inteligencia artificial',
+  ])
+  await expect(section).not.toContainText('En formación')
+  await expect(page.locator('#inicio')).toContainText('Quiero profundizar')
+  await page.getByRole('button', { name: /ES\/EN/ }).click()
+  await expect(groups).toHaveText(['Backend and systems', 'Supporting skills', 'Areas of interest'])
+  await expect(interests.locator('dt')).toHaveText(['Cybersecurity', 'Artificial intelligence'])
+  await expect(section.getByText('Learning', { exact: true })).toHaveCount(0)
+  for (const width of [393, 768, 1440]) {
+    await page.setViewportSize({ width, height: 852 })
+    await page.evaluate(() => document.fonts.ready)
+    const positions = await section
+      .locator('dt')
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top))
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    expect(positions[0] === positions[1]).toBe(width > 760)
+  }
+})
+test('skill examples return to the original link even after switching projects', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/#conocimientos')
+  const examples = page.locator('#conocimientos').getByRole('link')
+  await expect(examples).toHaveCount(2)
+  for (const [index, slug] of ['web2-api', 'realtime-collaboration'].entries()) {
+    const link = examples.nth(index)
+    await link.focus()
+    const scroll = await page.evaluate(() => scrollY)
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/projects/' + slug)
+    if (index === 0) {
+      await page.getByRole('link', { name: /Siguiente proyecto/ }).click()
+      await expect(page).toHaveURL('/projects/realtime-collaboration')
+    }
+    const back = page.getByRole('link', { name: 'Volver a conocimientos' }).first()
+    await expect(back).toHaveAttribute('href', '/#conocimientos')
+    await back.click()
+    await expect(link).toBeFocused()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0)
+  }
+})
 test('content keeps its type hierarchy when text is enlarged in either language', async ({
   page,
 }) => {
@@ -371,6 +424,7 @@ test('content keeps its type hierarchy when text is enlarged in either language'
             parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)
           return {
             section: size('#conocimientos h2'),
+            group: size('#conocimientos h3'),
             category: size('#conocimientos dt'),
             body: size('#conocimientos dd'),
             project: size('#proyectos h3'),
@@ -379,7 +433,8 @@ test('content keeps its type hierarchy when text is enlarged in either language'
           }
         }, scale)
         const context = [lang, width, scale].join(' ')
-        expect(sizes.section, context).toBeGreaterThan(sizes.category)
+        expect(sizes.section, context).toBeGreaterThan(sizes.group)
+        expect(sizes.group, context).toBeGreaterThan(sizes.category)
         expect(sizes.category, context).toBeGreaterThan(sizes.body)
         expect(sizes.project, context).toBe(sizes.category)
         expect(sizes.description, context).toBe(sizes.body)

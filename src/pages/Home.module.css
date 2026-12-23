@@ -166,6 +166,32 @@
     linear-gradient(var(--bg), transparent) top / 100% clamp(96px, 12vw, 220px) no-repeat,
     linear-gradient(transparent, var(--bg)) bottom / 100% clamp(64px, 7vw, 124px) no-repeat;
 }
+.skillGroup {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: var(--gap-block);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--gap-block);
+}
+.skillGroup + .skillGroup {
+  margin-top: var(--gap-block);
+}
+.skillGroup h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65em;
+  font-size: clamp(1.1875rem, 1rem + 0.45vw, 1.5rem);
+  font-weight: var(--weight-subheading);
+  color: var(--silver);
+}
+.skillGroup[data-group='core'] h3 {
+  color: var(--white);
+}
+.skillGroup h3 svg {
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.08em;
+}
 .skills,
 .about,
 .contact {
@@ -173,9 +199,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(36px, 5vw, 100px);
 }
-.skills > div {
-  border-top: 1px solid var(--rule);
-  padding-block: var(--gap-heading);
+.skills {
+  gap: var(--gap-heading) var(--gap-block);
 }
 .skills dt,
 .education h3 {
@@ -188,13 +213,17 @@
   gap: 0.25rem 0.75rem;
   flex-wrap: wrap;
 }
-.skills dt span {
-  color: var(--muted);
-  font-size: var(--type-caption);
-  letter-spacing: 0.01em;
-  font-weight: 440;
-  border-left: 1px solid var(--border);
-  padding-left: 12px;
+.skills dd + dd {
+  margin-top: 0;
+}
+.skills a {
+  justify-content: flex-start;
+  color: var(--white);
+  font-weight: 510;
+}
+.skills a svg {
+  width: 1.1em;
+  color: var(--silver);
 }
 .skills dd,
 .education p,
@@ -404,6 +433,12 @@
   }
   .interests p {
     display: none;
+  }
+}
+@container (width <= 70rem) {
+  .skillGroup {
+    grid-template-columns: 1fr;
+    gap: var(--gap-heading);
   }
 }
 @container (width <= 47.5rem) {
