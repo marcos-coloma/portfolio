@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 10
+# Sistema de diseño · Etapa 11
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 10](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 11](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -117,8 +117,10 @@ Los iconos de Lucide acompañan texto o controles con nombre accesible. La flech
 
 ## Movimiento y accesibilidad
 
-[motion.ts](../src/components/scene/motion.ts) limita la frecuencia de dibujo. Los límites son 60 cuadros por segundo para la portada en escritorio, 30 en móvil y en el cierre, y 20 para los fondos. Son máximos de diseño. El rendimiento real depende del dispositivo.
+[motion.ts](../src/components/scene/motion.ts) limita la portada en reposo a 30 dibujos por segundo. En escritorio, permite hasta 60 mientras se mueve el puntero, durante los 700 ms de desaceleración y mientras se propaga una onda. En ventanas de hasta 760 px se mantienen los 30. El paisaje final tiene un límite de 30 y los fondos de lectura, de 20. El rendimiento real depende del dispositivo.
 
-La red responde a proximidad, clic y toque breve. Las tres capas de montañas se desplazan con distinta amplitud. El contenido conserva los gestos nativos de desplazamiento. Las entradas de encabezados y tarjetas duran 520 ms y ocurren una vez por montaje. Las flechas de los perfiles y del pie se desplazan unos píxeles al recibir el foco o pasar el puntero.
+El [seguimiento del puntero](../src/components/scene/pointer.ts) tarda unos 350 ms en cubrir el 90 % de un cambio brusco de posición. Al salir de la escena, la influencia se desvanece en la última posición. Los nodos suavizan tanto el desplazamiento como el brillo. El clic y el toque breve mantienen la onda en el punto de contacto. Las tres capas de montañas se desplazan con distinta amplitud y la respuesta es menor en el cierre.
+
+La presentación entra en menos de 800 ms. El texto permanece legible desde el primer cuadro. Las áreas de interés aparecen sin desplazarse para dejar libre la flecha. Al recorrer la página, los títulos y las ilustraciones de los proyectos entran una vez con `--entrance` de 520 ms y hasta 8 px de recorrido. Las zonas interactivas de las tarjetas mantienen su posición. El menú, la cabecera y las flechas de los enlaces usan `--feedback` de 240 ms. El desplazamiento sigue siendo nativo.
 
 Con movimiento reducido, la escena permanece fija y se desactivan transiciones y animaciones CSS. Los lienzos decorativos quedan fuera del árbol de accesibilidad. El sitio incluye salto al contenido, foco visible de 2 px, cierre del menú con Escape y textos en ES y EN. Al revisar cambios, comprobá el recorrido con teclado, la lectura con fondos activos y las alternativas sin Canvas ni almacenamiento local.

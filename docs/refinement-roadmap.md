@@ -16,8 +16,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 07 | Priorizar conocimientos | Integrada en `develop` | Alta | Media | 03 | `refactor/skills-section` |
 | 08 | Personalizar la biografía | Integrada en `develop` | Media | Media | 07 | `refactor/about-section` |
 | 09 | Adaptar ventanas de poca altura | Integrada en `develop` | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
-| 10 | Afinar contacto y pie | Verificada en rama | Media | Baja | 02, 03 | `feat/contact-improvements` |
-| 11 | Revisar movimiento secundario | Pendiente | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
+| 10 | Afinar contacto y pie | Integrada en `develop` | Media | Baja | 02, 03 | `feat/contact-improvements` |
+| 11 | Revisar movimiento secundario | Verificada en rama | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
 | 12 | Auditar y cerrar la v1.1 | Pendiente | Alta | Media | 01 a 11 | `release/v1.1.0` |
 
 ## Trabajo por etapa
@@ -155,6 +155,21 @@ Pasaron lint, tipos, compilación, 13 pruebas unitarias y 46 de navegador. Se re
 - **Alcance.** Revisar las entradas de secciones y tarjetas, el movimiento ambiental y la transición al paisaje final.
 - **Aceptación.** La portada concentra la atención. La lectura, el foco y las acciones permanecen estables durante el desplazamiento. El modo reducido conserva el contenido.
 - **Pruebas.** Regresión de A1, navegación rápida entre anclas, puntero, toque, ausencia de Canvas y cambio de preferencia de movimiento durante la sesión.
+
+**Resultado · `7475714a5f` y `86386cee12`.** El seguimiento amortigua los cambios de dirección y la salida del puntero. La respuesta de posición de la red y las montañas de portada se redujo un 25 %. Los fondos laterales pierden brillo de forma gradual. Las entradas de los títulos y las ilustraciones mantienen quietos los enlaces. En 568 × 320 las áreas de interés aparecen mediante opacidad para dejar libre la flecha.
+
+En Edge a 1440 × 900 se midió el seguimiento de un cambio de 800 px y se contaron dibujos mediante `clearRect` durante un segundo. Las cifras son muestras locales de actividad del Canvas. El consumo de CPU y GPU depende también del costo de cada dibujo.
+
+| Medición | Etapa 10 | Etapa 11 |
+| --- | ---: | ---: |
+| Tiempo del seguimiento hasta el 90 % del recorrido | 199 ms | 359 ms |
+| Tiempo hasta perder el 90 % de la influencia al salir | 199 ms | 335 ms |
+| Dibujos de red y terreno con el cursor quieto sobre la portada | 61 y 61 | 30 y 30 |
+| Dibujos de red y terreno con el cursor en movimiento | 61 y 60 | 60 y 60 |
+
+En 393 × 852, 667 × 375, 1440 × 900 y 1920 × 1080 ambos lienzos registraron cero dibujos tras ir a Proyectos o dejar 40 px cubiertos por la cabecera. Al volver al inicio registraron 30 cada uno en un segundo. Se comprobó la pausa y la reanudación al cambiar la preferencia de movimiento y al simular `document.hidden`. La revisión móvil fue emulada.
+
+Pasaron lint, tipos, compilación, 16 pruebas unitarias y 47 de navegador. La cobertura incluye cambios rápidos entre anclas, foco, puntero, toque, ausencia de Canvas y movimiento reducido.
 
 ### 12 · Cierre
 
