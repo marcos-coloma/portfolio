@@ -14,8 +14,8 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 05 | Mejorar lectura de fichas | Integrada en `develop` | Muy alta | Alta | 04 | `feat/project-details` |
 | 06 | Rediseñar diagramas técnicos | Integrada en `develop` | Alta | Alta | 05 | `feat/architecture-diagrams` |
 | 07 | Priorizar conocimientos | Integrada en `develop` | Alta | Media | 03 | `refactor/skills-section` |
-| 08 | Personalizar la biografía | Verificada en rama | Media | Media | 07 | `refactor/about-section` |
-| 09 | Adaptar ventanas de poca altura | Pendiente | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
+| 08 | Personalizar la biografía | Integrada en `develop` | Media | Media | 07 | `refactor/about-section` |
+| 09 | Adaptar ventanas de poca altura | Verificada en rama | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
 | 10 | Afinar contacto y pie | Pendiente | Media | Baja | 02, 03 | `feat/contact-improvements` |
 | 11 | Revisar movimiento secundario | Pendiente | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
 | 12 | Auditar y cerrar la v1.1 | Pendiente | Alta | Media | 01 a 11 | `release/v1.1.0` |
@@ -135,6 +135,10 @@ Pasaron lint, tipos, compilación, 12 pruebas unitarias y 41 de navegador. En Ed
 - **Alcance.** A5. Revisar composición de portada, menú y legibilidad en poca altura.
 - **Aceptación.** El texto y la red se distinguen, la continuación del recorrido es clara y ningún control se solapa o queda inaccesible. El formato vertical mantiene la composición aprobada.
 - **Pruebas.** Comparar 667 × 375 y 844 × 390 con A5. Rotar el dispositivo emulado y revisar también 393 × 852, 768 × 1024 y 1024 × 768.
+
+**Resultado · `b8e62379ed`.** Con el tamaño de texto predeterminado, la portada en español pasó de 658 a 375 px en 667 × 375 y de 646 a 390 px en 844 × 390. Las tres áreas y la flecha quedan a la vista en ambos idiomas. El menú aprovecha dos columnas cuando hay espacio. Al girar el dispositivo desde el inicio de una sección seleccionada, se conservan la posición del título y el menú abierto.
+
+Pasaron lint, tipos, compilación, 12 pruebas unitarias y 44 de navegador. En Edge se revisaron 568 × 320, 667 × 375, 844 × 390, 915 × 412 y 1024 × 600 en ES y EN con texto al 100 % y al 200 %. Al ampliar el texto, la portada crece y se recorre con desplazamiento vertical. Se probó el giro entre 393 × 852 y 852 × 393, incluido el cierre del menú con Escape y la navegación táctil. Las capturas con movimiento reducido conservaron la composición en 393 × 852, 768 × 1024, 1024 × 768, 1366 × 768 y 1440 × 900. La revisión móvil fue emulada.
 
 ### 10 · Contacto
 

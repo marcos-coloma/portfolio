@@ -1,6 +1,6 @@
-# Sistema de diseño · Etapa 07
+# Sistema de diseño · Etapa 09
 
-La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 07](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
+La etiqueta `v1.0.0` conserva el diseño original. Esta guía recoge los cambios visuales de las [etapas 03 a 09](refinement-roadmap.md). Los valores compartidos viven en [globals.css](../src/styles/globals.css). Los módulos CSS de cada componente definen las adaptaciones locales.
 
 ## Dirección visual
 
@@ -32,7 +32,7 @@ Inter variable se sirve localmente en redonda y cursiva, con pesos de 100 a 900.
 
 Los títulos de página y sección usan peso 640. Las categorías y títulos de tarjeta usan peso 590 e interlineado de 1,35. El cuerpo usa interlineado de 1,65 y las fichas limitan los párrafos a 76 ch. El catálogo y las fichas adaptan `--type-page` al ancho disponible. La navegación y los metadatos usan `--type-small`, y las etiquetas e idiomas usan `--type-caption`.
 
-La portada conserva una escala propia. El nombre usa peso 690, con degradado gris en el apellido. El rol usa peso 510. La introducción conserva la cursiva, la línea izquierda y un ancho de hasta 27 em en escritorio y 21,5 em en móvil.
+La portada conserva una escala propia. El nombre usa peso 690, con degradado gris en el apellido. El rol usa peso 510. La introducción conserva la cursiva, la línea izquierda y un ancho de hasta 27 em en escritorio, 21,5 em en móvil vertical y 26 em en horizontal de poca altura.
 
 Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` son 18,49:1, 11,28:1 y 8,19:1. Sobre `--surface` son 17,48:1, 10,67:1 y 7,74:1. Las capas de luz y degradados requieren revisión visual adicional.
 
@@ -57,6 +57,9 @@ Sobre el fondo liso `--bg`, los contrastes de `--white`, `--text` y `--muted` so
 | Contenedor de hasta 47,5 rem | Proyectos, conocimientos, biografía y contacto pasan a una columna. |
 | Hasta 760 px | Nombre en dos líneas, red sobre el margen derecho y tres áreas con icono y título. |
 | Hasta 760 px y altura de 720 px o menos | El nombre vuelve a una línea. |
+| Horizontal desde 761 px de ancho y entre 541 y 680 px de alto | Se acortan los espacios verticales y se mantienen las descripciones de las áreas. |
+| Horizontal desde 500 px de ancho y hasta 540 px de alto | El texto y los tres iconos con sus títulos ocupan la izquierda. La red y las montañas se ven a la derecha. La portada puede crecer al ampliar el texto. |
+| Horizontal hasta 540 px de alto y cabecera de 30 a 56,25 rem | El menú desplegable muestra dos columnas de enlaces con una altura mínima de 48 px. Por debajo de 30 rem vuelve a una columna. |
 | Contenedor de hasta 30 rem | El icono de proyecto se ubica sobre el texto. |
 | Contenedor menor a 19,5 rem | Se oculta el trazo decorativo para dar espacio al título de sección. |
 | Contenedor menor a 15 rem | Las áreas de interés se apilan y la cabecera reduce sus espacios. |
