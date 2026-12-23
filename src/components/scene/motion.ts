@@ -1,6 +1,9 @@
+import { createFollower } from './pointer'
+
 export type Point = [number, number]
 export type Frame = {
   time: number
+  dt: number
   moving: boolean
   scroll: number
   pointer: Point
@@ -9,6 +12,7 @@ export type Frame = {
 }
 export type View = { w: number; h: number; mobile: boolean; density: number }
 type Prepare = (view: View) => (frame: Frame) => void
+const settleMs = 700
 
 export function fit(ctx: CanvasRenderingContext2D, { w, h, density }: View) {
   ctx.canvas.width = Math.round(w * density)
@@ -28,16 +32,22 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     time = 0
   let pointer: Point | undefined, down: Point | undefined
   let pulse: { origin: Point; start: number } | undefined
-  let x = 0,
-    y = 0,
-    strength = 0
+  const followX = createFollower()
+  const followY = createFollower()
+  const fade = createFollower()
+  let point: Point = [0, 0]
+  let strength = 0
+  let activeUntil = 0
   const events = new AbortController()
   const options = { passive: true, signal: events.signal }
   function move(e: PointerEvent) {
     if (!e.isPrimary || !visible || reduced.matches) return
+    if (pointer && pointer[0] === e.clientX && pointer[1] === e.clientY) return
+    if (interactive) activeUntil = performance.now() + settleMs
     pointer = [e.clientX, e.clientY]
   }
   function leave() {
+    if (interactive && pointer) activeUntil = performance.now() + settleMs
     pointer = down = undefined
   }
   window.addEventListener('pointermove', move, options)
@@ -88,7 +98,9 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     const moving = !reduced.matches
     if (moving) raf = requestAnimationFrame(tick)
     const mobile = small.matches
-    const interval = 1000 / Math.min(fps, mobile ? 30 : 60)
+    // Reserve the full rate for input, its settling time and the click wave.
+    const active = now < activeUntil || pulse !== undefined
+    const interval = 1000 / Math.min(fps, active && !mobile ? 60 : 30)
     if (draw && moving && now < next - 1) return
     next = now - next > interval ? now + interval : next + interval
     const dt = last ? Math.min(0.08, (now - last) / 1000) : 0
@@ -107,18 +119,17 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     const px = pointer ? pointer[0] - box.left : -1
     const py = pointer ? pointer[1] - box.top : -1
     const inside = px >= 0 && py >= 0 && px <= w && py <= h
-    const step = 1 - Math.exp(-dt * 12)
-    if (inside) {
-      x += (px - x) * (strength < 0.01 ? 1 : step)
-      y += (py - y) * (strength < 0.01 ? 1 : step)
-    }
-    strength += ((inside ? 1 : 0) - strength) * step
+    // Fade out at the last position instead of pulling the mesh toward a corner.
+    const step = strength < 0.001 ? 0 : dt
+    if (inside) point = [followX(px, step), followY(py, step)]
+    if (dt > 0) strength = fade(inside ? 1 : 0, dt)
     if (pulse && time - pulse.start > 2) pulse = undefined
     draw({
       moving,
+      dt,
       time: moving ? time : 0,
       scroll: moving ? Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight + h))) : 0,
-      pointer: [x, y],
+      pointer: point,
       strength: moving ? strength : 0,
       wave: pulse && { origin: pulse.origin, age: time - pulse.start },
     })
@@ -128,7 +139,8 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     next = last = 0
     leave()
     pulse = undefined
-    strength = 0
+    activeUntil = 0
+    strength = fade(0, 0)
     if (visible && !document.hidden) raf = requestAnimationFrame(tick)
   }
   function resize() {

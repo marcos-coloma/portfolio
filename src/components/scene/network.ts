@@ -2,7 +2,15 @@ import { desktopStrands, mobileStrands, randomSource, sample, line, glow, dot } 
 import type { Frame, Point, View } from './motion'
 import type { Light } from './terrain'
 
-type Node = { base: Point; point: Point; count: number; radius: number; energy: number }
+type Node = {
+  base: Point
+  point: Point
+  count: number
+  radius: number
+  energy: number
+  offset: Point
+  highlight: number
+}
 const steps = 22
 export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: View) {
   const random = randomSource(4921)
@@ -17,6 +25,8 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
         count: 0,
         radius: 0,
         energy: 0,
+        offset: [0, 0],
+        highlight: 0,
       }
       node.count++
       unique.set(key, node)
@@ -69,13 +79,19 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
     oy = (matrix.f * h) / ctx.canvas.height
   const reach = mobile ? 96 : 175
   const routes = mobile ? [1, 0, 11, 3] : [5, 2, 3, 1]
-  return ({ time, moving, pointer, strength, wave }: Frame): Light | undefined => {
+  return ({ time, dt, moving, pointer, strength, wave }: Frame): Light | undefined => {
     ctx.clearRect(-ox / sx, -oy / sy, w / sx, h / sy)
+    // A fast pass should not flash each node or snap its filaments across the cursor.
+    const response = moving && dt > 0 ? 1 - Math.exp(-dt * 15) : 1
     for (const [index, node] of nodes.entries()) {
       const [x, y] = node.base
       const dx = pointer[0] - (x * sx + ox),
         dy = pointer[1] - (y * sy + oy)
-      const pull = strength * Math.max(0, 1 - Math.hypot(dx, dy) / reach) ** 2
+      const pull =
+        strength > 0.001 ? strength * Math.max(0, 1 - Math.hypot(dx, dy) / reach) ** 2 : 0
+      node.offset[0] += (dx * pull * 0.42 - node.offset[0]) * response
+      node.offset[1] += (dy * pull * 0.42 - node.offset[1]) * response
+      node.highlight += (Math.min(0.78, 1.5 * pull) - node.highlight) * response
       const drift = moving ? (mobile ? 7 : 5) : 0
       const phase = index * 2.4 + time * (0.53 + 0.08 * (index % 5))
       let energy = 0
@@ -87,10 +103,9 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
           Math.max(0, 1 - Math.abs(distance - wave.age * reach * 2.4) / (reach * 0.63)) *
           (1 - wave.age / 2)
       }
-      node.energy = Math.min(1, 2 * pull + energy)
-      node.point[0] = x + drift * Math.sin(phase) + (dx * pull * 0.56) / sx
-      node.point[1] =
-        y + drift * 1.32 * Math.cos(phase * 0.71) + (dy * pull * 0.56) / sy - energy * 5
+      node.energy = Math.min(1, node.highlight + energy)
+      node.point[0] = x + drift * Math.sin(phase) + node.offset[0] / sx
+      node.point[1] = y + drift * 1.32 * Math.cos(phase * 0.71) + node.offset[1] / sy - energy * 5
     }
     for (const { a, b, opacity } of links)
       line(ctx, [a.point, b.point], opacity + (a.energy + b.energy) * 0.24, 0.85)

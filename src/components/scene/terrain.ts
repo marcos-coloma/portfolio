@@ -26,20 +26,16 @@ export function prepareTerrain(ctx: CanvasRenderingContext2D, view: View, closin
   const toScreen = w / ctx.canvas.width
   const logicalX = (x: number) => (x / toScreen - transform.e) / transform.a
   let arrival: number | undefined
-  let previous = -1
   return ({ time, moving, scroll, pointer, strength, wave }: Frame, light?: Light) => {
     if (!moving) {
       layers = undefined
       ctx.clearRect(0, 0, width, height)
       drawTerrain([ctx, ctx, ctx])
-      previous = -1
       return
     }
-    if (time - previous < 0.031 && strength < 0.01 && !wave && !light) return
     layers ??= cache()
-    previous = time
     if (closing && arrival === undefined && scroll >= (h / (innerHeight + h)) * 0.85) arrival = time
-    const intensity = closing ? 0.48 : 1
+    const intensity = closing ? 0.35 : 0.75
     const pan = (pointer[0] / w - 0.5) * strength * intensity
     const tilt = (pointer[1] / h - 0.5) * strength * intensity
     const travel = closing ? scroll - 0.25 : Math.max(0, scroll - innerHeight / (innerHeight + h))
@@ -65,10 +61,10 @@ export function prepareTerrain(ctx: CanvasRenderingContext2D, view: View, closin
       ctx.translate(-width / 2, -height)
       ctx.drawImage(canvas, 0, top, width, height - top)
       const ridge = ridges[i === 0 ? 1 : i + 1]
-      const sweep = arrival === undefined ? -1 : (time - arrival) / 3.8
+      const sweep = arrival === undefined ? -1 : (time - arrival) / 4.8
       for (let j = 1; j < ridge.length - 1; j++) {
         const [x, y] = ridge[j]
-        const near = strength * Math.max(0, 1 - Math.abs(cursor - x) / 170)
+        const near = strength * intensity * Math.max(0, 1 - Math.abs(cursor - x) / 170)
         const flash = light
           ? light.power * Math.max(0, 1 - Math.abs(logicalX(light.x) - x) / 240)
           : 0
@@ -77,7 +73,7 @@ export function prepareTerrain(ctx: CanvasRenderingContext2D, view: View, closin
             ? Math.max(0, 1 - Math.abs(Math.abs(x - impact) - wave.age * 520) / 150) *
               (1 - wave.age / 2)
             : 0
-        const end = Math.max(0, 1 - Math.abs((width - x) / width - sweep) / 0.15)
+        const end = 0.65 * Math.max(0, 1 - Math.abs((width - x) / width - sweep) / 0.18)
         const energy =
           0.25 * (1 + Math.sin(time * 1.2 - j * 1.6 + i)) + near * 0.62 + flash + ripple + end
         glow(ctx, [x, y], 26, energy * 0.56)

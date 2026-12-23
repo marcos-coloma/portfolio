@@ -15,7 +15,7 @@ function contours(ctx: CanvasRenderingContext2D, view: View, frame: Frame, about
   const { time, scroll } = frame
   const span = mobile ? Math.max(570, w) : w
   ctx.save()
-  ctx.translate(w - span + (scroll - 0.5) * 22, 0)
+  ctx.translate(w - span + (scroll - 0.5) * 16, 0)
   ctx.scale(span / 1600, h / 540)
   const bend = 7 * Math.sin(time * 0.42)
   const curve = new Path2D(
@@ -41,11 +41,11 @@ function contours(ctx: CanvasRenderingContext2D, view: View, frame: Frame, about
       ctx.restore()
     }
     if (x === 0) {
-      const head = (time % 14) * 204
+      const head = (time % 18) * 154
       ctx.setLineDash([38, 3000])
       ctx.lineDashOffset = -head
       ctx.lineWidth = 1.8
-      ctx.globalAlpha = about ? 0.26 : 0.44
+      ctx.globalAlpha = about ? 0.18 : 0.34
       ctx.stroke(curve)
     }
     ctx.restore()
@@ -84,6 +84,8 @@ function connections(ctx: CanvasRenderingContext2D, view: View, frame: Frame, ab
   const { time, pointer, strength } = frame
   const span = mobile ? 720 : w
   const tile = mobile ? 430 : h
+  const edgeDistance = Math.min(pointer[0], w - pointer[0]) / w
+  const edgeStrength = strength * Math.max(0, Math.min(1, (0.21 - edgeDistance) / 0.13))
   for (let top = 0; top < h; top += tile) {
     for (const right of mobile ? [true] : [true, false]) {
       const sx = ((right ? -1 : 1) * span) / 1600,
@@ -98,9 +100,8 @@ function connections(ctx: CanvasRenderingContext2D, view: View, frame: Frame, ab
       })
       const energy = points.map(([x, y], i) => {
         const d = Math.hypot(pointer[0] - (about ? w - x : x), pointer[1] - y)
-        const near =
-          Math.min(pointer[0], w - pointer[0]) < w * 0.16 ? strength * Math.max(0, 1 - d / 115) : 0
-        return 0.5 + 0.38 * Math.sin(time * 0.82 - i + top) + near * 1.8
+        const near = edgeStrength * Math.max(0, 1 - d / 115)
+        return 0.5 + 0.38 * Math.sin(time * 0.82 - i + top) + near * 1.15
       })
       for (const [index, edge] of edges.entries()) {
         for (let j = 1; j < edge.length; j++) {
@@ -138,7 +139,7 @@ export function Ambient({ id }: { id: string }) {
           ctx.clearRect(0, 0, w, h)
           if (!frame.moving) return
           ctx.save()
-          ctx.translate(0, (frame.scroll - 0.5) * 40)
+          ctx.translate(0, (frame.scroll - 0.5) * 26)
           if (id !== 'conocimientos') contours(ctx, view, frame, about)
           if (id !== 'proyectos') {
             if (about) ctx.globalAlpha = 0.45
