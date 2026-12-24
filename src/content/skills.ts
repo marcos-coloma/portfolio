@@ -63,6 +63,14 @@ export const skills: SkillGroup[] = [
         area: copy('Frontend', 'Frontend'),
         items: 'HTML · CSS · React · Vite · React Native · Expo · PWA',
       },
+      {
+        area: copy('Herramientas de IA generativa', 'Generative AI tools'),
+        items: 'Claude · ChatGPT · Codex',
+      },
+      {
+        area: copy('Gestión y colaboración', 'Project management and collaboration'),
+        items: 'Jira · ClickUp',
+      },
     ],
   },
   {
@@ -70,17 +78,17 @@ export const skills: SkillGroup[] = [
     title: copy('Áreas de interés', 'Areas of interest'),
     entries: [
       {
-        area: copy('Seguridad informática', 'Cybersecurity'),
+        area: copy('Cloud e infraestructura', 'Cloud and infrastructure'),
         items: copy(
-          'Fundamentos de autenticación y autorización · JWT · BCrypt',
-          'Authentication and authorization fundamentals · JWT · BCrypt',
+          'Despliegue en la nube · Contenedores · Infraestructura como código',
+          'Cloud deployment · Containers · Infrastructure as code',
         ),
       },
       {
-        area: copy('Inteligencia artificial', 'Artificial intelligence'),
+        area: copy('Ciberseguridad', 'Cybersecurity'),
         items: copy(
-          'Fundamentos de aprendizaje automático · Redes neuronales · scikit-learn',
-          'Machine learning fundamentals · Neural networks · scikit-learn',
+          'Seguridad de redes · Protección de APIs · Gestión de identidades y accesos',
+          'Network security · API protection · Identity and access management',
         ),
       },
     ],

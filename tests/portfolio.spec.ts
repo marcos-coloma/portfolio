@@ -500,17 +500,24 @@ test('skills distinguish the main focus from future interests in both languages'
   const section = page.locator('#conocimientos')
   const groups = section.getByRole('heading', { level: 3 })
   const interests = section.locator('[data-group="interests"]')
+  const supporting = section.locator('[data-group="supporting"]')
+  const about = page.locator('#sobre-mi')
   await expect(groups).toHaveText(['Backend y sistemas', 'Otras competencias', 'Áreas de interés'])
-  await expect(interests.locator('dt')).toHaveText([
-    'Seguridad informática',
-    'Inteligencia artificial',
-  ])
+  await expect(supporting).toContainText('Herramientas de IA generativa')
+  await expect(supporting).toContainText('Claude · ChatGPT · Codex')
+  await expect(supporting).toContainText('Gestión y colaboración')
+  await expect(supporting).toContainText('Jira · ClickUp')
+  await expect(about).toContainText('Inglés B2')
+  await expect(interests.locator('dt')).toHaveText(['Cloud e infraestructura', 'Ciberseguridad'])
   await expect(section).not.toContainText('En formación')
   await expect(page.locator('#inicio')).toContainText('Me especializo en el desarrollo backend')
   await page.getByRole('button', { name: /ES\/EN/ }).click()
   await expect(page.locator('#inicio')).toContainText('I specialize in backend development')
   await expect(groups).toHaveText(['Backend and systems', 'Supporting skills', 'Areas of interest'])
-  await expect(interests.locator('dt')).toHaveText(['Cybersecurity', 'Artificial intelligence'])
+  await expect(supporting).toContainText('Generative AI tools')
+  await expect(supporting).toContainText('Project management and collaboration')
+  await expect(about).toContainText('English B2')
+  await expect(interests.locator('dt')).toHaveText(['Cloud and infrastructure', 'Cybersecurity'])
   await expect(section.getByText('Learning', { exact: true })).toHaveCount(0)
   for (const width of [393, 768, 1440]) {
     await page.setViewportSize({ width, height: 852 })
@@ -520,6 +527,15 @@ test('skills distinguish the main focus from future interests in both languages'
       .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top))
     expect(positions).toEqual([...positions].sort((a, b) => a - b))
     expect(positions[0] === positions[1]).toBe(width > 760)
+    const [cloud, security] = await interests
+      .locator('dt')
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))
+    if (width > 760) {
+      expect(cloud.top).toBe(security.top)
+      expect(cloud.left).toBeLessThan(security.left)
+    } else {
+      expect(cloud.top).toBeLessThan(security.top)
+    }
   }
 })
 test('skill examples return to the original link even after switching projects', async ({

@@ -1,6 +1,15 @@
 import { useCallback, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ArrowDown, ArrowRight, Compass, GraduationCap, Layers, MapPin, Server } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowRight,
+  Compass,
+  GraduationCap,
+  Languages,
+  Layers,
+  MapPin,
+  Server,
+} from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { isVisible, featured, showAllLink, visibleSections } from '../app/sections'
 import { Metadata, Section, ProjectList } from '../components/Shared'
@@ -188,7 +197,7 @@ export function Home() {
         {isVisible('about') && (
           <Section id="sobre-mi" title={t('about')}>
             <div className={styles.about}>
-              {(profile.bio.length > 0 || profile.location) && (
+              {(profile.bio.length > 0 || profile.location || profile.language) && (
                 <div>
                   {profile.bio.map((paragraph, index) => (
                     <p className={styles.bio} key={paragraph.es}>
@@ -196,12 +205,20 @@ export function Home() {
                       {translate(paragraph)}
                     </p>
                   ))}
-                  {profile.location && (
-                    <p className={styles.location}>
-                      <MapPin />
-                      {profile.location}
-                    </p>
-                  )}
+                  <div className={styles.profileInfo}>
+                    {profile.location && (
+                      <p>
+                        <MapPin aria-hidden="true" />
+                        {profile.location}
+                      </p>
+                    )}
+                    {profile.language && (
+                      <p>
+                        <Languages aria-hidden="true" />
+                        {translate(profile.language)}
+                      </p>
+                    )}
+                  </div>
                 </div>
               )}
               {education.length > 0 && (

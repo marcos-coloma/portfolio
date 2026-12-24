@@ -5,6 +5,7 @@ export const profile = {
   lastName: 'Coloma',
   role: 'Software Developer',
   location: 'Villa Mercedes, San Luis, Argentina',
+  language: copy('Inglés B2', 'English B2'),
   intro: copy(
     'Me especializo en el desarrollo backend y continúo ampliando mis conocimientos en otras áreas de la informática.',
     'I specialize in backend development and continue to broaden my knowledge of other areas of computer science.',

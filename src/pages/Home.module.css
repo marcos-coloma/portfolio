@@ -470,16 +470,22 @@
 .education h3 {
   color: var(--white);
 }
-.location {
+.profileInfo {
   margin-top: var(--gap-heading);
   display: flex;
-  gap: 8px;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   font-size: var(--type-small);
   color: var(--muted);
 }
-.location svg {
+.profileInfo p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.profileInfo svg {
   width: 17px;
+  height: 17px;
 }
 .education > div {
   margin-top: var(--gap-text);
