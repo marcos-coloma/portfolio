@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## Cambios posteriores a la v1.0.0
+
+- La portada tiene una presentación bilingüe más breve, capturas reales y una red interactiva con el efecto Neural Overload. El dibujo se pausa cuando la cabecera cubre el último tramo visible.
+- La sección de destacados reúne Kinesiología, MiniMars, Realtime Collaboration y ExpenseTracker. El catálogo también incluye Web II. Las tarjetas identifican las colaboraciones y distinguen proyectos próximos, fichas provisionales y fichas completas.
+- Las fichas técnicas presentan primero la decisión principal. Los diagramas se adaptan al ancho disponible y la navegación recupera el foco y la posición de lectura.
+- Conocimientos separa backend, otras competencias e intereses en cloud y ciberseguridad. Sobre mí incluye el nivel de inglés junto a la ubicación.
+- Contacto permite copiar el correo y ofrece selección manual si el navegador bloquea el portapapeles.
+
 ## 1.0.0 · 22 de diciembre de 2026
 
 Primera versión consolidada para uso local. La etiqueta anotada `v1.0.0` conserva el estado de la aplicación y la documentación.

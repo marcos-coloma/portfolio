@@ -1,6 +1,6 @@
 # Decisiones de diseño · v1.0.0
 
-La etiqueta `v1.0.0` identifica la referencia visual de esta etapa. Las propuestas de la [auditoría](audits/v1.0.0.md) se evalúan por separado en el [plan de refinamiento](refinement-roadmap.md).
+Este documento conserva las decisiones de la versión etiquetada `v1.0.0`. Para conocer el estado actual, consultá el [sistema de diseño](design-system.md). La [auditoría inicial](audits/v1.0.0.md) y el [historial de refinamiento](refinement-roadmap.md) explican cómo evolucionó la interfaz.
 
 ## Decisiones adoptadas
 
@@ -19,7 +19,7 @@ La etiqueta `v1.0.0` identifica la referencia visual de esta etapa. Las propuest
 | Presentar experiencia verificable | Las fichas documentan el funcionamiento, la arquitectura y las decisiones reales de los proyectos. Las secciones sin contenido y el CV sin configurar se ocultan. |
 | Mantener el trabajo privado y local | El repositorio conserva el código y la documentación. Los valores de contacto configurables se mantienen fuera de Git. Las compilaciones locales pueden incluirlos. |
 
-## Propuestas pendientes
+## Propuestas al cierre de la v1.0.0
 
 El refinamiento puede revisar la tipografía del nombre, la cursiva, la línea superior, el texto de presentación y el peso de las especialidades. También quedan abiertos el formato de los destacados, la reorganización de fichas y conocimientos, los diagramas, la copia de correo y la reducción de animaciones secundarias.
 

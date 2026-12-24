@@ -1,6 +1,6 @@
-# Plan de refinamiento · v1.1
+# Historial de refinamiento del portfolio
 
-La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. Las etapas 01 a 12 pertenecen al siguiente ciclo. La tabla registra el avance en cada rama.
+Este documento conserva el plan original posterior a la [v1.0.0](audits/v1.0.0.md) y las mediciones realizadas en cada etapa. Las ramas y las cifras de las pruebas son referencias históricas. El [README](../README.md) describe el uso actual y el [registro de cambios](../CHANGELOG.md) resume lo incorporado a `main`.
 
 ## Seguimiento
 
@@ -17,12 +17,12 @@ La referencia inicial es [v1.0.0](audits/v1.0.0.md). La etapa 00 cierra la v1. L
 | 08 | Personalizar la biografía | Integrada en `develop` | Media | Media | 07 | `refactor/about-section` |
 | 09 | Adaptar ventanas de poca altura | Integrada en `develop` | Media | Media | 03, 04, 05, 06, 07, 08 | `fix/responsive-landscape` |
 | 10 | Afinar contacto y pie | Integrada en `develop` | Media | Baja | 02, 03 | `feat/contact-improvements` |
-| 11 | Revisar movimiento secundario | Verificada en rama | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
-| 12 | Auditar y cerrar la v1.1 | Pendiente | Alta | Media | 01 a 11 | `release/v1.1.0` |
+| 11 | Revisar movimiento secundario | Integrada en `develop` | Media | Media | 01, 04, 06, 09, 10 | `refactor/motion-polish` |
+| 12 | Cerrar el ciclo de refinamiento | Cierre en `main`, sin nueva etiqueta | Alta | Media | 01 a 11 | `main` |
 
 ## Trabajo por etapa
 
-Cada rama parte de `develop` cuando comienza su etapa. Se revisa su diferencia con `develop`, se valida y se integra localmente al aprobar el resultado. `codex/portfolio-v1` conserva el cierre original y `main` queda intacta. Los commits usan Conventional Commits en inglés y agrupan cambios por responsabilidad. El trabajo se mantiene local.
+Las etapas se integraron en `develop`. La rama `codex/portfolio-v1` conserva el cierre original y `main` reúne el trabajo posterior. Los commits se agrupan por responsabilidad.
 
 En etapas visuales, comparar primero la propuesta con las [decisiones adoptadas](design-decisions.md). Revisar el resultado en escritorio y móvil, en ES y EN, con teclado y con movimiento reducido. Para cada cierre, registrar pruebas, limitaciones y commit en el seguimiento. Los comandos comunes están en el [README](../README.md).
 
@@ -176,3 +176,5 @@ Pasaron lint, tipos, compilación, 16 pruebas unitarias y 47 de navegador. La co
 - **Alcance.** Repetir la auditoría, comparar con la v1 y actualizar documentación, versión y registro de cambios.
 - **Aceptación.** Cada hallazgo inicial tiene una resolución o un aplazamiento justificado. Las verificaciones pasan y se identifican las pruebas manuales que sigan pendientes antes de etiquetar la v1.1.
 - **Pruebas.** Instalación reproducible, lint, tipos, pruebas unitarias y de navegador, compilación, accesibilidad y comparación visual. Revisar datos privados, archivos versionados y estado de Git.
+
+**Resultado del cierre.** Se verificaron ESLint, TypeScript, el build de producción, 20 pruebas unitarias y 50 de navegador en Edge. Las pruebas incluyen navegación por teclado, vistas móviles emuladas, accesibilidad automática, movimiento reducido y recuperación de la portada. La auditoría original sigue siendo la referencia de la v1.0.0. Este cierre no incluye una nueva auditoría manual completa, pruebas en teléfonos físicos ni una nueva etiqueta de versión.
