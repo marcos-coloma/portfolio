@@ -4,30 +4,42 @@ import { isVisible, projectNavigation } from '../app/sections'
 import { projects, featuredProjects, publishedProjects, findProject, nextProject } from './projects'
 
 describe('publication rules', () => {
-  const draft = { ...projects[0], slug: 'draft', published: false, featured: true }
-  const other = { ...projects[0], slug: 'other', published: true, featured: false }
-  const entries = [draft, other, projects[0]]
+  const example = findProject('realtime-collaboration')!
+  const draft = { ...example, slug: 'draft', published: false, featured: true }
+  const other = { ...example, slug: 'other', published: true, featured: false }
+  const entries = [draft, other, example]
   it('cycles through published projects and skips drafts', () => {
-    const list = [other, draft, projects[0]]
-    expect(nextProject(other.slug, list)).toBe(projects[0])
-    expect(nextProject(projects[0].slug, list)).toBe(other)
+    const list = [other, draft, example]
+    expect(nextProject(other.slug, list)).toBe(example)
+    expect(nextProject(example.slug, list)).toBe(other)
     expect(nextProject(draft.slug, list)).toBeUndefined()
     expect(nextProject(other.slug, [draft, other])).toBeUndefined()
     expect(nextProject('missing', [])).toBeUndefined()
   })
   it('groups each technology once and includes the technologies shown on cards', () => {
     for (const project of projects) {
+      expect(project.cardTechnologies.length).toBeLessThanOrEqual(4)
+      if (typeof project.details === 'string') continue
       const stack = project.details.stack.flatMap(({ items }) => items)
       expect(new Set(stack).size).toBe(stack.length)
       expect(stack).toEqual(expect.arrayContaining(project.cardTechnologies))
-      expect(project.cardTechnologies.length).toBeLessThanOrEqual(4)
     }
   })
+  it('shows upcoming projects without linking to them from any detail', () => {
+    expect(featuredProjects(projects).map(({ slug }) => slug)).toEqual([
+      'kinesiologia',
+      'minimars',
+      'realtime-collaboration',
+      'expense-tracker',
+    ])
+    expect(findProject('kinesiologia')).toBeUndefined()
+    expect(nextProject('web2-api')?.slug).toBe('minimars')
+  })
   it('only lists published entries', () => {
-    expect(publishedProjects(entries)).toEqual([other, projects[0]])
+    expect(publishedProjects(entries)).toEqual([other, example])
   })
   it('highlights published featured entries', () => {
-    expect(featuredProjects(entries)).toEqual([projects[0]])
+    expect(featuredProjects(entries)).toEqual([example])
   })
   it('resolves published slugs only', () => {
     expect(findProject('draft', entries)).toBeUndefined()
@@ -51,14 +63,14 @@ describe('publication rules', () => {
     })
   })
   it('omits view all if every published project is already featured', () => {
-    expect(projectNavigation([projects[0], draft])).toMatchObject({
+    expect(projectNavigation([example, draft])).toMatchObject({
       projectsTarget: '/#proyectos',
       showAllLink: false,
     })
   })
   it('links to a larger catalog when only some projects are featured', () => {
     expect(projectNavigation(entries)).toMatchObject({
-      featured: [projects[0]],
+      featured: [example],
       projectsTarget: '/#proyectos',
       showAllLink: true,
     })

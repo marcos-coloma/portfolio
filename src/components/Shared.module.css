@@ -91,7 +91,7 @@
   border: 1px solid var(--border);
   background: linear-gradient(115deg, var(--surface), #101012);
 }
-.card:is(:hover, :focus-visible) {
+a.card:is(:hover, :focus-visible) {
   border-color: #74747c;
 }
 .card:only-child {
@@ -148,6 +148,51 @@
   border-radius: 999px;
   color: #e0e0e6;
 }
+.kind,
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: var(--silver);
+}
+.kind {
+  margin-bottom: 0.55rem;
+}
+.status {
+  margin-top: auto;
+  min-height: 2em;
+}
+.status::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  border-radius: 50%;
+  background: #c9d6f2;
+  box-shadow: 0 0 8px #c9d6f280;
+}
+.upcoming {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  color: #c4c6d1;
+  font-size: var(--type-small);
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  max-width: 90%;
+}
+.upcoming::before,
+.upcoming::after {
+  content: '';
+  width: clamp(14px, 3vw, 54px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #9699aa);
+}
+.upcoming::after {
+  transform: scaleX(-1);
+}
 @media (max-width: 1000px) {
   .card {
     padding: 20px;
@@ -158,7 +203,7 @@
     right: 17px;
     top: 17px;
   }
-  .card :is(h2, h3) {
+  .card .kind {
     padding-right: 24px;
   }
   .icon {

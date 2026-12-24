@@ -45,6 +45,17 @@
   align-items: center;
   gap: 0 var(--gap-heading);
 }
+.preview {
+  display: block;
+  margin: var(--gap-block) auto var(--gap-heading);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 56svh;
+}
+.page .notice {
+  color: var(--muted);
+  font-size: var(--type-small);
+}
 .actions a:first-child {
   margin-right: auto;
 }

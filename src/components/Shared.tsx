@@ -1,6 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { ArrowUpRight, Database, Layers, RadioTower } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Database,
+  GraduationCap,
+  Orbit,
+  RadioTower,
+  UsersRound,
+  Wallet,
+} from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { fullName, profile } from '../content/profile'
 import type { Project } from '../content/types'
@@ -71,6 +79,8 @@ export function Tags({ items }: { items: string[] }) {
     </ul>
   )
 }
+const cardIcons = { database: Database, network: RadioTower, orbit: Orbit, wallet: Wallet }
+
 export function ProjectList({
   entries,
   variant,
@@ -78,49 +88,78 @@ export function ProjectList({
   entries: Project[]
   variant: 'featured' | 'catalog'
 }) {
-  const { translate } = useCopy()
+  const { t, translate } = useCopy()
   const location = useLocation()
-  const Heading = variant === 'featured' ? 'h3' : 'h2'
+  const featured = variant === 'featured'
+  const Heading = featured ? 'h3' : 'h2'
+  const className = featured ? styles.card + ' ' + styles.featured : styles.card
   return (
     <div className={styles.grid}>
       {entries.map((project) => {
-        const highlight = variant === 'featured' && project.highlight
+        const highlight = featured ? project.highlight : undefined
         const id = 'project-' + project.slug
-        const Icon =
-          project.icon === 'database' ? Database : project.icon === 'network' ? RadioTower : Layers
-        return (
+        const Icon = project.icon && cardIcons[project.icon]
+        const upcoming = project.details === 'upcoming'
+        const Kind = project.collaborative ? UsersRound : GraduationCap
+        const content = (
+          <>
+            {featured ? (
+              <span className={styles.illustration}>
+                {upcoming ? (
+                  <span className={styles.upcoming}>{t('upcoming')}</span>
+                ) : (
+                  <img
+                    className={highlight?.screenshot ? styles.screenshot : undefined}
+                    src={highlight?.screenshot?.src ?? highlight?.illustration}
+                    style={{ backgroundColor: highlight?.screenshot?.background }}
+                    alt=""
+                  />
+                )}
+              </span>
+            ) : (
+              Icon && <Icon className={styles.icon} aria-hidden="true" />
+            )}
+            <div>
+              <span className={styles.kind}>
+                <Kind size={16} aria-hidden="true" />
+                {t(project.collaborative ? 'collaborative' : 'academic')}
+              </span>
+              <Heading>
+                {translate(project.title)}
+                {featured && !upcoming && (
+                  <ArrowUpRight className={styles.arrow} aria-hidden="true" />
+                )}
+              </Heading>
+              <p>{translate(highlight?.description ?? project.summary)}</p>
+              {upcoming ? (
+                <span className={styles.status}>
+                  {translate(project.category)}
+                  {!featured && ' · ' + t('upcoming')}
+                </span>
+              ) : (
+                <Tags items={project.cardTechnologies} />
+              )}
+            </div>
+            {!featured && !upcoming && <ArrowUpRight className={styles.arrow} aria-hidden="true" />}
+          </>
+        )
+        return upcoming ? (
+          <article className={className} key={project.slug} id={id}>
+            {content}
+          </article>
+        ) : (
           <Link
-            className={highlight ? styles.card + ' ' + styles.featured : styles.card}
+            className={className}
             key={project.slug}
             id={id}
             to={'/projects/' + project.slug}
             state={{
               sourceKey: location.key,
               focusId: id,
-              projectList: variant === 'featured' ? 'home' : 'catalog',
+              projectList: featured ? 'home' : 'catalog',
             }}
           >
-            {highlight ? (
-              <span className={styles.illustration}>
-                <img
-                  className={highlight.screenshot ? styles.screenshot : undefined}
-                  src={highlight.screenshot?.src ?? highlight.illustration}
-                  style={{ backgroundColor: highlight.screenshot?.background }}
-                  alt=""
-                />
-              </span>
-            ) : (
-              <Icon className={styles.icon} />
-            )}
-            <div>
-              <Heading>
-                {translate(project.title)}
-                {highlight && <ArrowUpRight className={styles.arrow} />}
-              </Heading>
-              <p>{translate(highlight ? highlight.description : project.summary)}</p>
-              <Tags items={project.cardTechnologies} />
-            </div>
-            {!highlight && <ArrowUpRight className={styles.arrow} />}
+            {content}
           </Link>
         )
       })}

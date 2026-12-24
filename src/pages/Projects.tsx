@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram'
-import { Metadata, ProjectList } from '../components/Shared'
+import { Metadata, ProjectList, Tags } from '../components/Shared'
+import type { Project } from '../content/types'
 import { useCopy } from '../app/i18n'
 import { projectsTarget, published } from '../app/sections'
 import { findProject, nextProject } from '../content/projects'
@@ -82,9 +83,7 @@ function DetailNavigation({ slug }: { slug: string }) {
 export function Detail() {
   const { t, translate } = useCopy()
   const project = findProject(useParams().slug)
-  if (!project) return <NotFound />
-  const { context, stack, features, architecture, diagram, decisions } = project.details
-  const [primary, ...others] = decisions
+  if (!project || project.details === 'upcoming') return <NotFound />
   const { repository, demo } = project.links
   return (
     <article className={'container ' + styles.page + ' ' + styles.detail}>
@@ -104,15 +103,47 @@ export function Detail() {
           </a>
         )}
       </div>
-      <div className={styles.category}>{translate(project.category)}</div>
+      <div className={styles.category}>
+        {project.collaborative && t('collaborative') + ' · '}
+        {translate(project.category)}
+      </div>
       <h1>{translate(project.title)}</h1>
+      {project.details === 'preview' ? (
+        <>
+          <p className={styles.summary}>{translate(project.summary)}</p>
+          <Tags items={project.cardTechnologies} />
+          {project.highlight?.screenshot && (
+            <img className={styles.preview} src={project.highlight.screenshot.src} alt="" />
+          )}
+          <p className={styles.notice}>{t('preview')}</p>
+        </>
+      ) : (
+        <TechnicalDetails project={project} details={project.details} />
+      )}
+      <DetailNavigation slug={project.slug} />
+    </article>
+  )
+}
+
+function TechnicalDetails({
+  project,
+  details,
+}: {
+  project: Project
+  details: Exclude<Project['details'], string>
+}) {
+  const { t, translate } = useCopy()
+  const { context, stack, features, architecture, diagram, decisions } = details
+  const [primary, ...others] = decisions
+  return (
+    <>
       <p className={styles.summary}>{translate(context)}</p>
       <section className={styles.primary}>
         <div>
           <h2>{translate(primary.title)}</h2>
           <p>{translate(primary.body)}</p>
         </div>
-        {project.highlight && (
+        {project.highlight?.illustration && (
           <img src={project.highlight.illustration} alt="" width="520" height="184" />
         )}
       </section>
@@ -154,8 +185,7 @@ export function Detail() {
         <p>{translate(architecture)}</p>
         {diagram && <ArchitectureDiagram diagram={diagram} />}
       </section>
-      <DetailNavigation slug={project.slug} />
-    </article>
+    </>
   )
 }
 export function NotFound() {

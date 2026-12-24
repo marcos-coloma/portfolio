@@ -32,24 +32,28 @@ export interface Project {
   slug: string
   published: boolean
   featured: boolean
-  icon?: 'database' | 'network'
+  icon?: 'database' | 'network' | 'orbit' | 'wallet'
+  collaborative?: boolean
   title: Text
   category: Text
   summary: Text
   highlight?: {
-    illustration: string
+    illustration?: string
     screenshot?: { src: string; background: string }
-    description: Text
+    description?: Text
   }
   cardTechnologies: string[]
   links: { repository?: string; demo?: string }
   image?: { src: string; alt: Text }
-  details: {
-    context: Text
-    stack: { group: Text; items: string[] }[]
-    features: Text[]
-    architecture: Text
-    diagram?: ProjectDiagram
-    decisions: [Decision, ...Decision[]]
-  }
+  details:
+    | 'upcoming'
+    | 'preview'
+    | {
+        context: Text
+        stack: { group: Text; items: string[] }[]
+        features: Text[]
+        architecture: Text
+        diagram?: ProjectDiagram
+        decisions: [Decision, ...Decision[]]
+      }
 }

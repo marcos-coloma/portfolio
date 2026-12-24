@@ -6,6 +6,8 @@ const paths = [
   '/projects',
   '/projects/web2-api',
   '/projects/realtime-collaboration',
+  '/projects/minimars',
+  '/projects/expense-tracker',
   '/projects/missing',
   '/unknown',
 ]
@@ -55,35 +57,50 @@ test('the hero fills the first screen and navigation appears while scrolling to 
   await page.goto('/projects')
   await expect(header).toBeVisible()
 })
-test('featured links explain the technical choices and open by keyboard', async ({ page }) => {
+test('featured projects identify collaborations and open by keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const projects = page.locator('#proyectos')
-  const favorites = projects.getByRole('link', { name: /Web II/ })
+  const mars = projects.getByRole('link', { name: /MiniMars/ })
+  const expenses = projects.getByRole('link', { name: /ExpenseTracker/ })
   const voting = projects.getByRole('link', { name: 'Realtime Collaboration' })
-  await expect(favorites).toHaveAccessibleName(/dueño.*rol/)
+  await expect(projects.locator('h3')).toHaveText([
+    'Kinesiología',
+    'MiniMars',
+    'Realtime Collaboration',
+    'ExpenseTracker',
+  ])
+  await expect(projects.getByText('Proyecto colaborativo', { exact: true })).toHaveCount(3)
+  await expect(projects.locator('#project-kinesiologia')).toContainText('Próximamente')
+  await expect(
+    projects.locator('#project-kinesiologia :is(a,img), a#project-kinesiologia, #project-web2-api'),
+  ).toHaveCount(0)
+  await expect(mars).toHaveAccessibleName(/NASA Space Apps Challenge/)
   await expect(voting).toHaveAccessibleName(/WebSocket.*ranking.*SSE/)
   await page.getByRole('button', { name: /ES\/EN/ }).click()
-  await expect(favorites).toHaveAccessibleName(/owns.*role/)
+  await expect(mars).toHaveAccessibleName(/Team project.*Curiosity/)
+  await expect(expenses).toHaveAccessibleName(/Team project.*expenses/)
   await expect(voting).toHaveAccessibleName(/WebSocket.*ranking.*SSE/)
-  for (const link of [favorites, voting]) {
+  for (const link of [mars, voting, expenses]) {
     const image = link.locator('img')
     await expect(image).toHaveAttribute('alt', '')
     await expect(image).toHaveAttribute('src', /\.webp$/)
     await image.evaluate((img: HTMLImageElement) => img.decode())
   }
-  await favorites.hover()
-  await expect(favorites.locator('img')).toHaveCSS('filter', 'none')
+  await mars.hover()
+  await expect(mars.locator('img')).toHaveCSS('filter', 'none')
   await expect(voting.locator('img')).toHaveCSS('filter', /brightness\(0\./)
   await page.locator('#inicio a').click()
   await expect(projects).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(favorites).toBeFocused()
-  await expect(favorites.locator('img')).toHaveCSS('filter', 'none')
+  await expect(projects.getByRole('link', { name: 'View all' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(mars).toBeFocused()
+  await expect(mars.locator('img')).toHaveCSS('filter', 'none')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/projects\/web2-api$/)
+  await expect(page).toHaveURL('/projects/minimars')
   await page.goBack()
-  await expect(favorites).toBeFocused()
+  await expect(mars).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(voting).toBeFocused()
   await page.keyboard.press('Enter')
@@ -98,12 +115,15 @@ test('project cards restore home focus and scroll through browser history', asyn
   await expect(page.locator('nav [aria-current]')).toHaveText('Proyectos')
   const projects = page.locator('#proyectos')
   await expect(projects).toHaveAttribute('data-entered', 'true')
-  await expect(projects.getByRole('heading', { level: 2 })).toHaveText('Proyectos')
-  await expect(projects.getByRole('link', { name: 'Ver todos' })).toHaveCount(0)
-  const card = projects.locator('a[href="/projects/realtime-collaboration"]')
+  await expect(projects.getByRole('heading', { level: 2 })).toHaveText('Proyectos destacados')
+  await expect(projects.getByRole('link', { name: 'Ver todos' })).toHaveAttribute(
+    'href',
+    '/projects',
+  )
+  const card = projects.locator('#project-minimars')
   const scroll = await page.evaluate(() => scrollY)
   await card.click()
-  await expect(page).toHaveURL(/\/projects\/realtime-collaboration$/)
+  await expect(page).toHaveURL('/projects/minimars')
   await expect(page.locator('main')).toBeFocused()
   await page.goBack()
   await expect(card).toBeFocused()
@@ -115,7 +135,12 @@ test('project cards restore home focus and scroll through browser history', asyn
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0)
 })
 test('catalog avoids duplicate navigation and updates the footer on resize', async ({ page }) => {
-  await page.goto('/projects')
+  await page.setViewportSize({ width: 1440, height: 1300 })
+  await page.goto('/#proyectos')
+  await page.getByRole('link', { name: 'Ver todos' }).click()
+  await expect(page).toHaveURL('/projects')
+  await expect(page.locator('main h2')).toHaveCount(5)
+  await expect(page.locator('#project-web2-api')).toHaveAttribute('href', '/projects/web2-api')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Proyectos')
   await expect(page.getByRole('link', { name: 'Volver al inicio' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Inicio', exact: true })).toHaveCount(1)
@@ -126,7 +151,7 @@ test('catalog avoids duplicate navigation and updates the footer on resize', asy
   await top.click()
   await expect(page.locator('main')).toBeFocused()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize({ width: 1440, height: 1300 })
   await expect(top).toHaveCount(0)
 })
 test('return from a catalog detail preserves keyboard focus and scroll after going to the top', async ({
@@ -153,7 +178,7 @@ test('return from a catalog detail preserves keyboard focus and scroll after goi
 test('direct project links have a safe catalog destination without history', async ({ page }) => {
   await page.goto('/projects/web2-api')
   await page.getByRole('link', { name: /Siguiente proyecto/ }).click()
-  await expect(page).toHaveURL('/projects/realtime-collaboration')
+  await expect(page).toHaveURL('/projects/minimars')
   await page.getByRole('link', { name: 'Ver catálogo' }).last().click()
   await expect(page).toHaveURL(/\/projects$/)
   await expect(page.locator('main')).toBeFocused()
@@ -242,11 +267,11 @@ for (const list of ['/', '/projects']) {
       await page.locator('#inicio a').click()
       await expect(page.locator('#proyectos')).toBeFocused()
     }
-    const card = page.locator('#project-web2-api')
+    const card = page.locator('#project-minimars')
     await card.focus()
     const scroll = await page.evaluate(() => scrollY)
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/projects/web2-api')
+    await expect(page).toHaveURL('/projects/minimars')
     const next = page.getByRole('link', { name: /Siguiente proyecto/ })
     await next.focus()
     await page.keyboard.press('Enter')
@@ -254,7 +279,7 @@ for (const list of ['/', '/projects']) {
     await expect(page.locator('main')).toBeFocused()
     await expect(page.locator('h1')).toBeInViewport()
     await page.goBack()
-    await expect(page).toHaveURL('/projects/web2-api')
+    await expect(page).toHaveURL('/projects/minimars')
     await expect(next).toBeFocused()
     await page.goForward()
     await expect(page).toHaveURL('/projects/realtime-collaboration')
@@ -273,7 +298,7 @@ test('mobile menu anchors and returning from the bottom of a project', async ({ 
   await page.getByRole('button', { name: 'Menú' }).click()
   await page.locator('nav').getByRole('link', { name: 'Proyectos' }).click()
   await expect(page.locator('nav')).toBeHidden()
-  const card = page.locator('#proyectos a[href="/projects/web2-api"]')
+  const card = page.locator('#project-realtime-collaboration')
   await card.click()
   await page.getByRole('link', { name: 'Volver a proyectos' }).last().click()
   await expect(card).toBeFocused()
@@ -513,7 +538,7 @@ test('skill examples return to the original link even after switching projects',
     await expect(page).toHaveURL('/projects/' + slug)
     if (index === 0) {
       await page.getByRole('link', { name: /Siguiente proyecto/ }).click()
-      await expect(page).toHaveURL('/projects/realtime-collaboration')
+      await expect(page).toHaveURL('/projects/minimars')
     }
     const back = page.getByRole('link', { name: 'Volver a conocimientos' }).first()
     await expect(back).toHaveAttribute('href', '/#conocimientos')
@@ -560,7 +585,7 @@ test('content keeps its type hierarchy when text is enlarged in either language'
 })
 test('catalog and project details reflow at double text size', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const path of paths.slice(1, 4)) {
+  for (const path of paths.slice(1, 6)) {
     await page.goto(path)
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%'
@@ -789,21 +814,29 @@ test.describe('touch interaction', () => {
     await links.last().tap()
     await expect(page.locator('#contacto')).toBeFocused()
   })
-  test('tapping a featured screenshot opens the detail with its original illustration', async ({
-    page,
-  }) => {
+  test('tapping featured screenshots opens their full or provisional details', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.locator('#inicio a').tap()
     await expect(page.locator('#proyectos')).toBeFocused()
-    for (const slug of ['web2-api', 'realtime-collaboration']) {
+    for (const slug of ['minimars', 'realtime-collaboration', 'expense-tracker']) {
       const card = page.locator('#project-' + slug)
       await card.locator('img').tap()
       await expect(page).toHaveURL('/projects/' + slug)
-      await expect(page.locator('article section img').first()).toHaveAttribute(
-        'src',
-        /^(data:image\/svg\+xml|.*\.svg$)/,
-      )
+      if (slug === 'realtime-collaboration') {
+        await expect(page.locator('article section img').first()).toHaveAttribute(
+          'src',
+          /^(data:image\/svg\+xml|.*\.svg$)/,
+        )
+      } else {
+        await expect(page.locator('article img')).toHaveAttribute('src', /\.webp$/)
+        await expect(page.getByText('Ficha técnica en preparación')).toBeVisible()
+        const repo = slug === 'minimars' ? 'miniMars-SpaceApp' : 'ExpenseTracker'
+        await expect(page.getByRole('link', { name: 'Ver repositorio' })).toHaveAttribute(
+          'href',
+          'https://github.com/FabianDev033/' + repo,
+        )
+      }
       await page.goBack()
       await expect(card).toBeFocused()
     }
@@ -870,7 +903,7 @@ for (const [width, height] of [
 ]) {
   test('layout at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of paths.slice(0, 5)) {
+    for (const path of paths.slice(0, 7)) {
       await page.goto(path)
       for (const lang of ['es', 'en']) {
         await expect(page.locator('html')).toHaveAttribute('lang', lang)
@@ -886,9 +919,10 @@ for (const [width, height] of [
               fit: getComputedStyle(image).objectFit,
             })),
           )
-          expect(frames).toHaveLength(2)
+          expect(frames).toHaveLength(3)
           expect(frames[0].fit).toBe('contain')
           expect(frames[0]).toEqual(frames[1])
+          expect(frames[0]).toEqual(frames[2])
           expect(await hero.evaluate((el) => el.clientHeight)).toBe(height)
           const cue = hero.getByRole('link')
           await expect(cue).toBeInViewport({ ratio: 1 })
@@ -931,7 +965,7 @@ test('mobile accessibility with the English navigation open', async ({ page }) =
   expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
 })
 test('automated WCAG checks on each view', async ({ page }) => {
-  for (const path of paths.slice(0, 5)) {
+  for (const path of paths.slice(0, 7)) {
     await page.goto(path)
     await page.waitForSelector('h1')
     const results = await new AxeBuilder({ page })

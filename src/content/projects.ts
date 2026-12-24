@@ -3,6 +3,8 @@ import favorites from './illustrations/favorites.svg'
 import voting from './illustrations/voting.svg'
 import apiScreenshot from './screenshots/web2-api.webp'
 import rankingScreenshot from './screenshots/realtime-collaboration.webp'
+import marsScreenshot from './screenshots/minimars.webp'
+import expenseScreenshot from './screenshots/expense-tracker.webp'
 
 const label = (name: string) => t(name, name)
 const catalog: ProjectDiagram['catalog'] = {
@@ -18,119 +20,36 @@ const catalog: ProjectDiagram['catalog'] = {
 }
 export const projects: Project[] = [
   {
-    slug: 'web2-api',
+    slug: 'kinesiologia',
     published: true,
     featured: true,
-    icon: 'database',
-    title: t('Web II · API de productos y favoritos', 'Web II · Products and favorites API'),
-    category: t('Backend / API REST', 'Backend / REST API'),
+    collaborative: true,
+    title: t('Kinesiología', 'Physiotherapy'),
+    category: t('Proyecto real', 'Real-world project'),
     summary: t(
-      'API REST para consultar productos y guardar favoritos en listas personales.',
-      'A REST API for browsing products and saving favorites to personal lists.',
+      'Me sumaré al equipo de desarrollo de un proyecto de software para el área de kinesiología.',
+      'I’ll be joining the development team on a software project for physiotherapy.',
     ),
-    highlight: {
-      illustration: favorites,
-      screenshot: { src: apiScreenshot, background: '#fafafa' },
-      description: t(
-        'El catálogo es público. Antes de modificar una lista de favoritos, la API verifica quién es su dueño y qué rol tiene el usuario.',
-        'Anyone can browse the catalog. Before changing a favorites list, the API checks who owns it and which role the user has.',
-      ),
-    },
-    cardTechnologies: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT'],
-    links: { repository: 'https://github.com/marcos-coloma/web2-tp2' },
-    details: {
-      context: t(
-        'Cualquiera puede consultar el catálogo. ¿Cómo evitar que alguien mueva favoritos a una lista ajena?',
-        'Anyone can browse the catalog. How do you prevent someone from moving favorites into another user’s list?',
-      ),
-      stack: [
-        { group: label('API REST'), items: ['Java', 'Spring Boot'] },
-        { group: t('Seguridad', 'Security'), items: ['Spring Security', 'JWT', 'BCrypt'] },
-        {
-          group: t('Persistencia', 'Persistence'),
-          items: ['PostgreSQL', 'Spring Data JPA', 'Flyway'],
-        },
-        {
-          group: t('Pruebas e integración', 'Testing and CI'),
-          items: ['JUnit', 'Testcontainers', 'Maven', 'GitHub Actions'],
-        },
-      ],
-      features: [
-        t(
-          'Consultar el catálogo de DummyJSON sin iniciar sesión.',
-          'Browse the DummyJSON catalog without signing in.',
-        ),
-        t(
-          'Crear una cuenta e iniciar sesión para gestionar favoritos.',
-          'Sign up and sign in to manage favorites.',
-        ),
-        t(
-          'Crear y eliminar listas, consultar su contenido y mover favoritos entre ellas.',
-          'Create and delete lists, view their contents and move favorites between them.',
-        ),
-      ],
-      architecture: t(
-        'Spring Security valida el token en las rutas protegidas. Los controladores reciben las solicitudes HTTP y delegan en servicios. El catálogo se consulta en DummyJSON y los repositorios JPA guardan los datos de la aplicación en PostgreSQL.',
-        'Spring Security validates the token on protected routes. Controllers receive HTTP requests and delegate to services. DummyJSON supplies the catalog and JPA repositories persist application data in PostgreSQL.',
-      ),
-      diagram: {
-        input: {
-          name: t('Cliente', 'Client'),
-          role: t('Solicitudes REST', 'REST requests'),
-          icon: 'client',
-          via: 'HTTP',
-          description: t(
-            'El cliente envía solicitudes HTTP a Spring Boot. Los controladores delegan las operaciones en los servicios.',
-            'The client sends HTTP requests to Spring Boot. Controllers delegate operations to services.',
-          ),
-        },
-        server: {
-          name: label('Spring Boot'),
-          role: t('Controladores y servicios', 'Controllers and services'),
-        },
-        output: {
-          name: label('PostgreSQL'),
-          role: t('Listas y favoritos', 'Lists and favorites'),
-          icon: 'database',
-          via: 'JPA',
-          description: t(
-            'Los servicios guardan listas y favoritos en PostgreSQL mediante repositorios JPA.',
-            'Services save lists and favorites to PostgreSQL through JPA repositories.',
-          ),
-        },
-        catalog,
-      },
-      decisions: [
-        {
-          title: t('Permisos en ambas listas', 'Checking access to both lists'),
-          body: t(
-            'El JWT identifica al usuario. Antes de mover un favorito, el servicio comprueba que sea dueño de las listas de origen y destino o que tenga el rol de administrador.',
-            'The JWT identifies the user. Before moving a favorite, the service checks that the user owns both the source and destination lists or has the administrator role.',
-          ),
-        },
-        {
-          title: t('Autorización centralizada', 'Centralized authorization'),
-          body: t(
-            'Consultar una lista, ver sus favoritos y eliminarla requieren el mismo permiso. Al concentrar la regla en el servicio de listas, cada controlador puede delegar esa comprobación.',
-            'Reading a list, viewing its favorites and deleting it all require the same permission. Keeping the rule in the list service lets every controller delegate that check.',
-          ),
-        },
-        {
-          title: t('Cambios de esquema', 'Schema changes'),
-          body: t(
-            'Flyway aplica las migraciones en orden. Hibernate comprueba que el esquema coincida con las entidades al iniciar la aplicación.',
-            'Flyway applies migrations in order. At startup, Hibernate checks that the schema matches the application entities.',
-          ),
-        },
-        {
-          title: t('Pruebas de integración', 'Integration tests'),
-          body: t(
-            'Testcontainers permite probar la persistencia contra PostgreSQL. GitHub Actions ejecuta la verificación de Maven con las pruebas unitarias y de integración.',
-            'Testcontainers makes it possible to test persistence against PostgreSQL. GitHub Actions runs Maven verification with unit and integration tests.',
-          ),
-        },
-      ],
-    },
+    cardTechnologies: [],
+    links: {},
+    details: 'upcoming',
+  },
+  {
+    slug: 'minimars',
+    published: true,
+    featured: true,
+    collaborative: true,
+    icon: 'orbit',
+    title: label('MiniMars'),
+    category: label('NASA Space Apps Challenge'),
+    summary: t(
+      'Prototipo de investigación para el NASA Space Apps Challenge. Permite explorar el cráter Gale con datos de Curiosity y simular una expedición a Marte.',
+      'A research prototype for the NASA Space Apps Challenge. Explore Gale Crater with data from Curiosity and simulate a Mars expedition.',
+    ),
+    highlight: { screenshot: { src: marsScreenshot, background: '#0b0b15' } },
+    cardTechnologies: ['Next.js', 'TypeScript', 'tRPC', 'Leaflet'],
+    links: { repository: 'https://github.com/FabianDev033/miniMars-SpaceApp' },
+    details: 'preview',
   },
   {
     slug: 'realtime-collaboration',
@@ -248,6 +167,138 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: 'expense-tracker',
+    published: true,
+    featured: true,
+    collaborative: true,
+    icon: 'wallet',
+    title: label('ExpenseTracker'),
+    category: t('Aplicación móvil y PWA', 'Mobile app and PWA'),
+    summary: t(
+      'Aplicación académica para registrar gastos personales, revisar movimientos por categoría y adjuntar comprobantes desde el celular.',
+      'An academic project for tracking personal expenses, reviewing transactions by category and attaching receipts from a phone.',
+    ),
+    highlight: { screenshot: { src: expenseScreenshot, background: '#212132' } },
+    cardTechnologies: ['React Native', 'Expo', 'TypeScript', 'Firebase'],
+    links: { repository: 'https://github.com/FabianDev033/ExpenseTracker' },
+    details: 'preview',
+  },
+  {
+    slug: 'web2-api',
+    published: true,
+    featured: false,
+    icon: 'database',
+    title: t('Web II · API de productos y favoritos', 'Web II · Products and favorites API'),
+    category: t('Backend / API REST', 'Backend / REST API'),
+    summary: t(
+      'API REST para consultar productos y guardar favoritos en listas personales.',
+      'A REST API for browsing products and saving favorites to personal lists.',
+    ),
+    highlight: {
+      illustration: favorites,
+      screenshot: { src: apiScreenshot, background: '#fafafa' },
+      description: t(
+        'El catálogo es público. Antes de modificar una lista de favoritos, la API verifica quién es su dueño y qué rol tiene el usuario.',
+        'Anyone can browse the catalog. Before changing a favorites list, the API checks who owns it and which role the user has.',
+      ),
+    },
+    cardTechnologies: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT'],
+    links: { repository: 'https://github.com/marcos-coloma/web2-tp2' },
+    details: {
+      context: t(
+        'Cualquiera puede consultar el catálogo. ¿Cómo evitar que alguien mueva favoritos a una lista ajena?',
+        'Anyone can browse the catalog. How do you prevent someone from moving favorites into another user’s list?',
+      ),
+      stack: [
+        { group: label('API REST'), items: ['Java', 'Spring Boot'] },
+        { group: t('Seguridad', 'Security'), items: ['Spring Security', 'JWT', 'BCrypt'] },
+        {
+          group: t('Persistencia', 'Persistence'),
+          items: ['PostgreSQL', 'Spring Data JPA', 'Flyway'],
+        },
+        {
+          group: t('Pruebas e integración', 'Testing and CI'),
+          items: ['JUnit', 'Testcontainers', 'Maven', 'GitHub Actions'],
+        },
+      ],
+      features: [
+        t(
+          'Consultar el catálogo de DummyJSON sin iniciar sesión.',
+          'Browse the DummyJSON catalog without signing in.',
+        ),
+        t(
+          'Crear una cuenta e iniciar sesión para gestionar favoritos.',
+          'Sign up and sign in to manage favorites.',
+        ),
+        t(
+          'Crear y eliminar listas, consultar su contenido y mover favoritos entre ellas.',
+          'Create and delete lists, view their contents and move favorites between them.',
+        ),
+      ],
+      architecture: t(
+        'Spring Security valida el token en las rutas protegidas. Los controladores reciben las solicitudes HTTP y delegan en servicios. El catálogo se consulta en DummyJSON y los repositorios JPA guardan los datos de la aplicación en PostgreSQL.',
+        'Spring Security validates the token on protected routes. Controllers receive HTTP requests and delegate to services. DummyJSON supplies the catalog and JPA repositories persist application data in PostgreSQL.',
+      ),
+      diagram: {
+        input: {
+          name: t('Cliente', 'Client'),
+          role: t('Solicitudes REST', 'REST requests'),
+          icon: 'client',
+          via: 'HTTP',
+          description: t(
+            'El cliente envía solicitudes HTTP a Spring Boot. Los controladores delegan las operaciones en los servicios.',
+            'The client sends HTTP requests to Spring Boot. Controllers delegate operations to services.',
+          ),
+        },
+        server: {
+          name: label('Spring Boot'),
+          role: t('Controladores y servicios', 'Controllers and services'),
+        },
+        output: {
+          name: label('PostgreSQL'),
+          role: t('Listas y favoritos', 'Lists and favorites'),
+          icon: 'database',
+          via: 'JPA',
+          description: t(
+            'Los servicios guardan listas y favoritos en PostgreSQL mediante repositorios JPA.',
+            'Services save lists and favorites to PostgreSQL through JPA repositories.',
+          ),
+        },
+        catalog,
+      },
+      decisions: [
+        {
+          title: t('Permisos en ambas listas', 'Checking access to both lists'),
+          body: t(
+            'El JWT identifica al usuario. Antes de mover un favorito, el servicio comprueba que sea dueño de las listas de origen y destino o que tenga el rol de administrador.',
+            'The JWT identifies the user. Before moving a favorite, the service checks that the user owns both the source and destination lists or has the administrator role.',
+          ),
+        },
+        {
+          title: t('Autorización centralizada', 'Centralized authorization'),
+          body: t(
+            'Consultar una lista, ver sus favoritos y eliminarla requieren el mismo permiso. Al concentrar la regla en el servicio de listas, cada controlador puede delegar esa comprobación.',
+            'Reading a list, viewing its favorites and deleting it all require the same permission. Keeping the rule in the list service lets every controller delegate that check.',
+          ),
+        },
+        {
+          title: t('Cambios de esquema', 'Schema changes'),
+          body: t(
+            'Flyway aplica las migraciones en orden. Hibernate comprueba que el esquema coincida con las entidades al iniciar la aplicación.',
+            'Flyway applies migrations in order. At startup, Hibernate checks that the schema matches the application entities.',
+          ),
+        },
+        {
+          title: t('Pruebas de integración', 'Integration tests'),
+          body: t(
+            'Testcontainers permite probar la persistencia contra PostgreSQL. GitHub Actions ejecuta la verificación de Maven con las pruebas unitarias y de integración.',
+            'Testcontainers makes it possible to test persistence against PostgreSQL. GitHub Actions runs Maven verification with unit and integration tests.',
+          ),
+        },
+      ],
+    },
+  },
 ]
 export function publishedProjects(entries: Project[]) {
   return entries.filter((project) => project.published)
@@ -255,11 +306,14 @@ export function publishedProjects(entries: Project[]) {
 export function featuredProjects(entries: Project[]) {
   return publishedProjects(entries).filter((project) => project.featured)
 }
+function projectsWithDetails(entries: Project[]) {
+  return publishedProjects(entries).filter((project) => project.details !== 'upcoming')
+}
 export function findProject(slug: string | undefined, entries = projects) {
-  return publishedProjects(entries).find((project) => project.slug === slug)
+  return projectsWithDetails(entries).find((project) => project.slug === slug)
 }
 export function nextProject(slug: string, entries = projects) {
-  const visible = publishedProjects(entries)
+  const visible = projectsWithDetails(entries)
   const index = visible.findIndex((project) => project.slug === slug)
   if (index < 0 || visible.length < 2) return undefined
   return visible[(index + 1) % visible.length]
