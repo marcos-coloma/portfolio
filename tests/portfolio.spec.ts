@@ -719,9 +719,11 @@ test('Neural Overload runs once, restores the hero and respects reduced motion',
   page,
 }) => {
   await page.clock.install()
-  const discoveries: string[] = []
+  const discoveries: Promise<unknown[]>[] = []
   page.on('console', (message) => {
-    if (message.text().includes('[MC-01] Neural Overload')) discoveries.push(message.text())
+    if (message.text().includes('[MC-01] Neural Overload')) {
+      discoveries.push(Promise.all(message.args().map((arg) => arg.jsonValue())))
+    }
   })
   await trackScene(page)
   const hero = page.locator('#inicio')
@@ -784,9 +786,11 @@ test('Neural Overload runs once, restores the hero and respects reduced motion',
   await pulse()
   await expect(hero).not.toHaveAttribute('data-overload')
   expect(discoveries).toHaveLength(1)
-  expect(discoveries[0]).toContain('color:#dce5fa')
-  expect(discoveries[0]).toContain('background:#151a28;color:#b4c6f0')
-  expect(discoveries[0].match(/background:#151a28/g)).toHaveLength(3)
+  expect(await discoveries[0]).toEqual([
+    '%c[MC-01] Neural Overload%c\nCritical energy threshold exceeded.',
+    expect.stringContaining('background:#151a28;color:#dce5fa'),
+    expect.stringContaining('background:#151a28;color:#b4c6f0'),
+  ])
 })
 test.describe('touch interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 393, height: 852 } })
