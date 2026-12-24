@@ -1,4 +1,5 @@
 import { createFollower } from './pointer'
+import { createOverload, type Overload, type Phase } from './overload'
 
 export type Point = [number, number]
 export type Frame = {
@@ -9,6 +10,7 @@ export type Frame = {
   pointer: Point
   strength: number
   wave?: { origin: Point; age: number }
+  overload?: Overload
 }
 export type View = { w: number; h: number; mobile: boolean; density: number }
 type Prepare = (view: View) => (frame: Frame) => void
@@ -21,7 +23,17 @@ export function fit(ctx: CanvasRenderingContext2D, { w, h, density }: View) {
 }
 
 // Input stays in CSS pixels, independently of the canvas density and art direction.
-export function animate(element: HTMLElement, prepare: Prepare, fps = 60, interactive = false) {
+export function animate(
+  element: HTMLElement,
+  prepare: Prepare,
+  fps = 60,
+  hero?: {
+    onPhase: (phase: Phase | undefined) => void
+    light: (effect?: Overload) => void
+    hitsNode: (x: number, y: number, touch: boolean) => boolean
+  },
+) {
+  const overload = hero && createOverload(hero.onPhase)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const small = matchMedia('(max-width: 760px)')
   let draw: ReturnType<Prepare> | undefined
@@ -43,22 +55,35 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
   function move(e: PointerEvent) {
     if (!e.isPrimary || !visible || reduced.matches) return
     if (pointer && pointer[0] === e.clientX && pointer[1] === e.clientY) return
-    if (interactive) activeUntil = performance.now() + settleMs
+    if (overload) activeUntil = performance.now() + settleMs
     pointer = [e.clientX, e.clientY]
   }
   function leave() {
-    if (interactive && pointer) activeUntil = performance.now() + settleMs
+    if (overload && pointer) activeUntil = performance.now() + settleMs
     pointer = down = undefined
   }
   window.addEventListener('pointermove', move, options)
   window.addEventListener('pointercancel', leave, options)
   document.documentElement.addEventListener('pointerleave', leave, options)
   window.addEventListener('blur', leave, options)
-  if (interactive) {
+  if (overload) {
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape') return
+        overload.reset()
+        pulse = down = undefined
+      },
+      options,
+    )
     window.addEventListener(
       'pointerdown',
       (e) => {
+        down = undefined
         if (
+          !visible ||
+          document.hidden ||
+          reduced.matches ||
           !e.isPrimary ||
           e.button !== 0 ||
           (e.target instanceof Element && e.target.closest('a,button,input,select,textarea'))
@@ -77,8 +102,13 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
           const box = element.getBoundingClientRect()
           const px = e.clientX - box.left,
             py = e.clientY - box.top
-          if (px >= 0 && px <= box.width && py >= 0 && py <= box.height)
+          if (px >= 0 && px <= box.width && py >= 0 && py <= box.height) {
+            // Some text overlaps the edge of the mesh, especially in portrait.
+            const onText = e.target instanceof Element && e.target.closest('h1 span, p span')
+            if (!onText && hero?.hitsNode(px, py, e.pointerType === 'touch'))
+              overload.tap(performance.now() / 1000)
             pulse = { origin: [px, py], start: time }
+          }
         }
         down = undefined
       },
@@ -97,8 +127,10 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     if (!visible || document.hidden) return
     const moving = !reduced.matches
     if (moving) raf = requestAnimationFrame(tick)
+    // The frame can observe reduced motion before the media query change event.
+    else overload?.reset()
     const mobile = small.matches
-    // Reserve the full rate for input, its settling time and the click wave.
+    // The initial ripple already covers the collapse and burst. The sustained glow can idle.
     const active = now < activeUntil || pulse !== undefined
     const interval = 1000 / Math.min(fps, active && !mobile ? 60 : 30)
     if (draw && moving && now < next - 1) return
@@ -124,6 +156,8 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
     if (inside) point = [followX(px, step), followY(py, step)]
     if (dt > 0) strength = fade(inside ? 1 : 0, dt)
     if (pulse && time - pulse.start > 2) pulse = undefined
+    const effect = moving ? overload?.sample(now / 1000) : undefined
+    hero?.light(effect)
     draw({
       moving,
       dt,
@@ -132,10 +166,15 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
       pointer: point,
       strength: moving ? strength : 0,
       wave: pulse && { origin: pulse.origin, age: time - pulse.start },
+      overload: effect,
     })
   }
   function restart() {
     cancelAnimationFrame(raf)
+    if (!visible || document.hidden || reduced.matches) {
+      overload?.reset()
+      hero?.light()
+    }
     next = last = 0
     leave()
     pulse = undefined
@@ -163,6 +202,7 @@ export function animate(element: HTMLElement, prepare: Prepare, fps = 60, intera
   small.addEventListener('change', resize, options)
   document.addEventListener('visibilitychange', restart, options)
   return () => {
+    hero?.light()
     events.abort()
     cancelAnimationFrame(raf)
     size.disconnect()

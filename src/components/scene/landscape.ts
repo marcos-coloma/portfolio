@@ -122,6 +122,7 @@ export const ridges: Point[][] = [
 ]
 export function drawTerrain([sky, mid, front]: Context[]) {
   const random = randomSource(772)
+  const crests: Point[][] = []
   for (let i = 0; i < 340; i++) {
     const x = random() * width,
       y = random() * height
@@ -149,6 +150,7 @@ export function drawTerrain([sky, mid, front]: Context[]) {
       )
     }
     ridge.push(anchors[anchors.length - 1])
+    crests.push(ridge)
     for (let x = 0; x < width + 24; x += 24) {
       const y = interpolate(ridge, x, false)
       glow(ctx, [x, y + 9], rough ? 130 : 74, layer === 0 ? 0.117 : layer === 1 ? 0.047 : 0.066)
@@ -210,6 +212,7 @@ export function drawTerrain([sky, mid, front]: Context[]) {
       }
     }
   })
+  return crests
 }
 
 // The portrait composition follows the right margin before crossing the horizon.

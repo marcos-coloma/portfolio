@@ -3,9 +3,33 @@ import { width, height, mobileView } from './landscape'
 import { animate, fit } from './motion'
 import { prepareNetwork } from './network'
 import { prepareTerrain } from './terrain'
+import type { Overload, Phase } from './overload'
 import styles from './HeroScene.module.css'
 
-export function HeroScene() {
+let discovered = false
+
+// Keep the CSS and canvas in sync without rendering React on each frame.
+function lighting(hero: HTMLElement) {
+  let heat = 0
+  let flash = 0
+  return (effect?: Overload) => {
+    if (!effect && !heat && !flash) return
+    const nextHeat = Math.round((effect?.heat ?? 0) * 100)
+    const burst = effect?.burst ?? 0
+    const nextFlash = Math.round(100 * Math.sin(Math.PI * burst) ** 2)
+    if (heat !== nextHeat) {
+      heat = nextHeat
+      hero.style.setProperty('--heat', heat ? String(heat / 100) : '')
+      hero.toggleAttribute('data-charged', heat > 0)
+    }
+    if (flash !== nextFlash) {
+      flash = nextFlash
+      hero.style.setProperty('--flash', flash ? String(flash / 100) : '')
+    }
+  }
+}
+
+export function HeroScene({ onPhase }: { onPhase: (phase?: Phase) => void }) {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const scene = root.current!
@@ -13,6 +37,7 @@ export function HeroScene() {
       canvas.getContext('2d'),
     )
     if (!land || !net) return
+    let network: ReturnType<typeof prepareNetwork> | undefined
     return animate(
       scene,
       (viewport) => {
@@ -39,14 +64,30 @@ export function HeroScene() {
           }
         }
         const terrain = prepareTerrain(land, view)
-        const network = prepareNetwork(net, view)
+        network = prepareNetwork(net, view)
+        const { draw } = network
         scene.dataset.ready = 'true'
-        return (frame) => terrain(frame, network(frame))
+        return (frame) => terrain(frame, draw(frame))
       },
       60,
-      true,
+      {
+        light: lighting(scene.closest('section')!),
+        hitsNode: (x, y, touch) => network?.hitsNode(x, y, touch) ?? false,
+        onPhase(phase) {
+          if (phase === 'collapse' && !discovered) {
+            discovered = true
+            console.info(
+              '%c[MC-01] Neural Overload%c\nCritical energy threshold exceeded.%c\nHidden interaction unlocked.',
+              'background:#350809;color:#ff7568;font:bold 14px monospace;padding:5px 9px;text-transform:uppercase',
+              'color:#ff5147;font:bold 12px monospace',
+              'color:#a6a6af;font:12px monospace',
+            )
+          }
+          onPhase(phase)
+        },
+      },
     )
-  }, [])
+  }, [onPhase])
   return (
     <div className={styles.scene} ref={root} aria-hidden="true">
       <span className={styles.visibilityTarget} data-visibility-target />

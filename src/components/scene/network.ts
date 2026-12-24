@@ -1,4 +1,5 @@
 import { desktopStrands, mobileStrands, randomSource, sample, line, glow, dot } from './landscape'
+import { discharge, flare } from './discharge'
 import type { Frame, Point, View } from './motion'
 import type { Light } from './terrain'
 
@@ -79,8 +80,29 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
     oy = (matrix.f * h) / ctx.canvas.height
   const reach = mobile ? 96 : 175
   const routes = mobile ? [1, 0, 11, 3] : [5, 2, 3, 1]
-  return ({ time, dt, moving, pointer, strength, wave }: Frame): Light | undefined => {
+  // Both anchors are junctions shared by several strands in their respective compositions.
+  const hub: Point = mobile ? [488, 1004] : [1168, 283]
+  const center: Point = [hub[0] * sx + ox, hub[1] * sy + oy]
+  const reachPx = Math.hypot(w, h) * 0.72
+  const maskStart = parseFloat(getComputedStyle(ctx.canvas).getPropertyValue('--mask-start')) || 0
+  // Skip the faint portion of the desktop fade behind the copy.
+  const left = maskStart ? (w * (maskStart + 12)) / 100 : 0
+  let conduction = 0
+  // Test only on release, in CSS pixels, against the same moving points we draw.
+  function hitsNode(px: number, py: number, touch: boolean) {
+    const radius = touch ? 40 : 32
+    return nodes.some(({ point }) => {
+      const x = point[0] * sx + ox
+      const y = point[1] * sy + oy
+      if (x < left || x > w || y < 0 || y > h) return false
+      return Math.hypot(px - x, py - y) <= radius
+    })
+  }
+  function draw({ time, dt, moving, pointer, strength, wave, overload }: Frame): Light | undefined {
     ctx.clearRect(-ox / sx, -oy / sy, w / sx, h / sy)
+    const heat = overload?.heat ?? 0
+    const contraction = overload?.contraction ?? 0
+    if (overload) conduction += dt * (0.38 + heat * 0.64)
     // A fast pass should not flash each node or snap its filaments across the cursor.
     const response = moving && dt > 0 ? 1 - Math.exp(-dt * 15) : 1
     for (const [index, node] of nodes.entries()) {
@@ -106,6 +128,17 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
       node.energy = Math.min(1, node.highlight + energy)
       node.point[0] = x + drift * Math.sin(phase) + node.offset[0] / sx
       node.point[1] = y + drift * 1.32 * Math.cos(phase * 0.71) + node.offset[1] / sy - energy * 5
+      if (overload) {
+        const rx = x - hub[0]
+        const ry = y - hub[1]
+        const distance = Math.hypot(rx * sx, ry * sy) / reachPx
+        const lag = overload.burst - distance
+        const shock = lag > 0 ? Math.sin(lag * 19) * Math.exp(-lag * 7) : 0
+        const displacement = shock * 0.48 * (1 - overload.burst) - contraction
+        node.point[0] += rx * displacement
+        node.point[1] += ry * displacement
+        node.energy = Math.min(1, node.energy + heat * (0.48 + Math.abs(shock)))
+      }
     }
     for (const { a, b, opacity } of links)
       line(ctx, [a.point, b.point], opacity + (a.energy + b.energy) * 0.24, 0.85)
@@ -124,19 +157,27 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
         ctx.beginPath()
         for (let j = 0; j < curve.length; j++) {
           const [x, y] = curve[j]
-          ctx.lineTo(x, y + offsets[j])
+          ctx.lineTo(x, y + offsets[j] * (1 - contraction))
         }
         ctx.lineWidth = weight
         ctx.strokeStyle = 'rgba(221,224,238,' + alpha + ')'
         ctx.stroke()
         for (const mote of dust) {
           const [x, y] = curve[mote.index]
-          dot(ctx, [x, y + offsets[mote.index]], mote.radius, mote.alpha)
+          dot(ctx, [x, y + offsets[mote.index] * (1 - contraction)], mote.radius, mote.alpha)
         }
       }
       for (let j = 1; j < path.length; j++) {
         const power = (path[j - 1].energy + path[j].energy) * 0.35
         if (power > 0.02) line(ctx, curve.slice((j - 1) * steps, j * steps + 1), power, 1.75)
+      }
+      if (overload) {
+        const progress = (conduction + layer * 0.31) % 1
+        const index = Math.floor((layer % 2 ? progress : 1 - progress) * (curve.length - 1))
+        const [x, y] = curve[index]
+        const pulse = heat * Math.sin(progress * Math.PI)
+        glow(ctx, [x, y], 38, pulse)
+        line(ctx, curve.slice(Math.max(0, index - 9), index + 10), pulse, 2.6)
       }
       if (!moving || layer !== routes[cycle % routes.length] || travel >= 1) continue
       const reverse = cycle % 2 === 0
@@ -165,6 +206,24 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
       glow(ctx, point, r * 7, 0.4 * breath)
       dot(ctx, point, r * (1.08 + 0.48 * energy), Math.max(breath, energy))
     }
+    if (overload) {
+      ctx.save()
+      ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0)
+      // Color only the painted filaments, leaving the transparent sky untouched.
+      ctx.globalCompositeOperation = 'source-atop'
+      ctx.fillStyle = 'rgba(255,42,30,' + heat + ')'
+      ctx.fillRect(0, 0, w, h)
+      ctx.globalCompositeOperation = 'lighter'
+      for (const { point, radius, count } of nodes) {
+        if (count < 2) continue
+        const x = point[0] * sx + ox
+        const y = point[1] * sy + oy
+        flare(ctx, x, y, radius * (mobile ? 5 : 10), heat * 0.8)
+      }
+      discharge(ctx, center, reachPx, overload)
+      ctx.restore()
+    }
     return light
   }
+  return { draw, hitsNode }
 }

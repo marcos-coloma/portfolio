@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ArrowDown, ArrowRight, Compass, GraduationCap, Layers, MapPin, Server } from 'lucide-react'
 import { useCopy } from '../app/i18n'
@@ -5,6 +6,7 @@ import { isVisible, featured, showAllLink, visibleSections } from '../app/sectio
 import { Metadata, Section, ProjectList } from '../components/Shared'
 import { Contact } from '../components/Contact'
 import { HeroScene } from '../components/scene/HeroScene'
+import type { Phase } from '../components/scene/overload'
 import { ClosingLandscape } from '../components/scene/ClosingLandscape'
 import { experience, education, fullName, profile } from '../content/profile'
 import { skills } from '../content/skills'
@@ -15,14 +17,54 @@ const skillIcons = { core: Server, supporting: Layers, interests: Compass }
 const nextSection = visibleSections.find(({ key }) => key !== 'projects' || featured.length > 0)
 function Hero() {
   const { t, translate } = useCopy()
+  const [phase, setPhase] = useState<Phase>()
+  const [noise, setNoise] = useState('')
+  const onPhase = useCallback((next?: Phase) => {
+    if (next === 'collapse') window.scrollTo({ top: 0, behavior: 'instant' })
+    setPhase(next)
+    if (next === 'burst') {
+      const glyphs = '01#%/$?'
+      setNoise(
+        profile.lastName.replace(/o/gi, () => glyphs[Math.floor(Math.random() * glyphs.length)]),
+      )
+    }
+  }, [])
   const university = education[0]
+  const intro = translate(profile.intro)
+  const corrupting = phase === 'burst' || phase === 'critical' || phase === 'recovery'
   return (
-    <section className={styles.hero} id="inicio" tabIndex={-1} aria-labelledby="name">
+    <section
+      className={styles.hero}
+      id="inicio"
+      tabIndex={-1}
+      aria-labelledby="name"
+      data-overload={phase}
+    >
       <div className={'container ' + styles.content}>
         <h1 id="name">
-          {profile.firstName} <span>{profile.lastName}</span>
+          <span className={styles.given}>{profile.firstName}</span>{' '}
+          <span className={styles.surname}>
+            {profile.lastName}
+            {corrupting && (
+              <span className={styles.fragment} aria-hidden="true" data-noise={noise} />
+            )}
+          </span>
         </h1>
-        <p className={styles.role}>{profile.role}</p>
+        <p className={styles.role}>
+          <span>{profile.role}</span>
+          {phase === 'burst' && (
+            <span aria-hidden="true" className={styles.glitch}>
+              System Overload
+            </span>
+          )}
+          {(phase === 'critical' || phase === 'recovery') && (
+            <span
+              aria-hidden="true"
+              className={styles.fragment}
+              data-noise={profile.role.replaceAll('o', '0')}
+            />
+          )}
+        </p>
         {university && (
           <p className={styles.student}>
             <span className={styles.fullStudy}>
@@ -36,8 +78,23 @@ function Hero() {
             </span>
           </p>
         )}
-        <p className={styles.intro}>{translate(profile.intro)}</p>
-        <HeroScene />
+        <p className={styles.intro}>
+          <span>{intro}</span>
+          {corrupting && (
+            <span
+              aria-hidden="true"
+              className={styles.fragment}
+              data-noise={intro.replaceAll('o', '0').replaceAll('i', '1')}
+            />
+          )}
+        </p>
+        <HeroScene onPhase={onPhase} />
+        {phase && (
+          <div className={styles.diagnostic} aria-hidden="true">
+            <strong>[MC-01] SYSTEM OVERLOAD</strong>
+            {t(phase === 'recovery' ? 'restoring' : 'overloaded')}
+          </div>
+        )}
       </div>
       {nextSection && (
         <Link
