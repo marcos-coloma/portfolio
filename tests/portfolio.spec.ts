@@ -69,12 +69,17 @@ test('featured links explain the technical choices and open by keyboard', async 
   for (const link of [favorites, voting]) {
     const image = link.locator('img')
     await expect(image).toHaveAttribute('alt', '')
+    await expect(image).toHaveAttribute('src', /\.webp$/)
     await image.evaluate((img: HTMLImageElement) => img.decode())
   }
+  await favorites.hover()
+  await expect(favorites.locator('img')).toHaveCSS('filter', 'none')
+  await expect(voting.locator('img')).toHaveCSS('filter', /brightness\(0\./)
   await page.locator('#inicio a').click()
   await expect(projects).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(favorites).toBeFocused()
+  await expect(favorites.locator('img')).toHaveCSS('filter', 'none')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/projects\/web2-api$/)
   await page.goBack()
@@ -691,7 +696,9 @@ test.describe('touch interaction', () => {
     await links.last().tap()
     await expect(page.locator('#contacto')).toBeFocused()
   })
-  test('tapping a featured illustration opens the corresponding detail', async ({ page }) => {
+  test('tapping a featured screenshot opens the detail with its original illustration', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.locator('#inicio a').tap()
@@ -700,6 +707,10 @@ test.describe('touch interaction', () => {
       const card = page.locator('#project-' + slug)
       await card.locator('img').tap()
       await expect(page).toHaveURL('/projects/' + slug)
+      await expect(page.locator('article section img').first()).toHaveAttribute(
+        'src',
+        /^(data:image\/svg\+xml|.*\.svg$)/,
+      )
       await page.goBack()
       await expect(card).toBeFocused()
     }
@@ -758,6 +769,16 @@ for (const [width, height] of [
           const hero = page.locator('#inicio')
           await expect(hero.locator('ul, li, .button')).toHaveCount(0)
           await expect(page.locator('#proyectos')).not.toBeInViewport()
+          const frames = await page.locator('#proyectos img').evaluateAll((images) =>
+            images.map((image) => ({
+              width: image.clientWidth,
+              height: image.clientHeight,
+              fit: getComputedStyle(image).objectFit,
+            })),
+          )
+          expect(frames).toHaveLength(2)
+          expect(frames[0].fit).toBe('contain')
+          expect(frames[0]).toEqual(frames[1])
           expect(await hero.evaluate((el) => el.clientHeight)).toBe(height)
           const cue = hero.getByRole('link')
           await expect(cue).toBeInViewport({ ratio: 1 })

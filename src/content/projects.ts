@@ -1,6 +1,8 @@
 import { copy as t, type Project, type ProjectDiagram } from './types'
 import favorites from './illustrations/favorites.svg'
 import voting from './illustrations/voting.svg'
+import apiScreenshot from './screenshots/web2-api.webp'
+import rankingScreenshot from './screenshots/realtime-collaboration.webp'
 
 const label = (name: string) => t(name, name)
 const catalog: ProjectDiagram['catalog'] = {
@@ -28,6 +30,7 @@ export const projects: Project[] = [
     ),
     highlight: {
       illustration: favorites,
+      screenshot: { src: apiScreenshot, background: '#fafafa' },
       description: t(
         'El catálogo es público. Antes de modificar una lista de favoritos, la API verifica quién es su dueño y qué rol tiene el usuario.',
         'Anyone can browse the catalog. Before changing a favorites list, the API checks who owns it and which role the user has.',
@@ -142,6 +145,7 @@ export const projects: Project[] = [
     ),
     highlight: {
       illustration: voting,
+      screenshot: { src: rankingScreenshot, background: '#f7f3ed' },
       description: t(
         'El servidor recibe propuestas y votos por WebSocket. La pantalla de ranking usa los datos que llegan por SSE para ordenar los productos por votos.',
         'Participants suggest products and vote over WebSocket. The ranking screen uses updates from SSE to sort products by vote count.',

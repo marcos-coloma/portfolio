@@ -101,13 +101,14 @@ export function ProjectList({
             }}
           >
             {highlight ? (
-              <img
-                className={styles.illustration}
-                src={highlight.illustration}
-                alt=""
-                width="520"
-                height="184"
-              />
+              <span className={styles.illustration}>
+                <img
+                  className={highlight.screenshot ? styles.screenshot : undefined}
+                  src={highlight.screenshot?.src ?? highlight.illustration}
+                  style={{ backgroundColor: highlight.screenshot?.background }}
+                  alt=""
+                />
+              </span>
             ) : (
               <Icon className={styles.icon} />
             )}

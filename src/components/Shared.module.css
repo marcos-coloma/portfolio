@@ -236,15 +236,45 @@
     linear-gradient(120deg, var(--surface), #101012);
 }
 .illustration {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: clamp(110px, 14vw, 212px);
-  object-fit: contain;
   margin-top: 12px;
+  position: relative;
+  isolation: isolate;
+}
+.illustration::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background-image: radial-gradient(#d4d4f01a 0.8px, transparent 1px);
   background-size: 16px 16px;
   background-position: center;
   mask-image: linear-gradient(transparent, black 10% 90%, transparent);
+}
+.illustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.illustration .screenshot {
+  width: auto;
+  aspect-ratio: 20 / 9;
+  max-width: calc(100% - 24px);
+  border-radius: 8px;
+  filter: brightness(0.78);
+  transition: filter var(--feedback);
+}
+.featured:is(:focus-visible, :active) .screenshot {
+  filter: none;
+}
+@media (hover: hover) {
+  .featured:hover .screenshot {
+    filter: none;
+  }
 }
 .featured > div {
   container-type: inline-size;

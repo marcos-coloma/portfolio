@@ -36,7 +36,11 @@ export interface Project {
   title: Text
   category: Text
   summary: Text
-  highlight?: { illustration: string; description: Text }
+  highlight?: {
+    illustration: string
+    screenshot?: { src: string; background: string }
+    description: Text
+  }
   cardTechnologies: string[]
   links: { repository?: string; demo?: string }
   image?: { src: string; alt: Text }
