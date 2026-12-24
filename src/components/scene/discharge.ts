@@ -5,10 +5,10 @@ type Context = CanvasRenderingContext2D
 
 export function flare(ctx: Context, x: number, y: number, radius: number, power: number) {
   const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius)
-  gradient.addColorStop(0, '#ffecbd')
-  gradient.addColorStop(0.08, '#ff6037')
-  gradient.addColorStop(0.28, '#ff251577')
-  gradient.addColorStop(1, '#fa001000')
+  gradient.addColorStop(0, '#ffffff')
+  gradient.addColorStop(0.08, '#cfdcff')
+  gradient.addColorStop(0.28, '#8fa6d877')
+  gradient.addColorStop(1, '#6f86bb00')
   ctx.globalAlpha = power
   ctx.fillStyle = gradient
   ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
@@ -29,8 +29,8 @@ export function discharge(
   // The reflected light originates at the same junction as the shock front.
   const radius = reach * 0.62
   const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, radius)
-  halo.addColorStop(0, '#ff2a125e')
-  halo.addColorStop(1, '#f4080000')
+  halo.addColorStop(0, '#9db4e85e')
+  halo.addColorStop(1, '#6f86bb00')
   ctx.globalAlpha = heat * (0.55 + 0.45 * Math.sin(burst * Math.PI))
   ctx.fillStyle = halo
   ctx.fillRect(-radius, -radius, radius * 2, radius * 2)
@@ -40,10 +40,10 @@ export function discharge(
     const fade = (1 - burst) ** 2
     const radius = reach * burst
     const front = ctx.createRadialGradient(0, 0, radius * 0.64, 0, 0, radius * 1.05)
-    front.addColorStop(0, '#fe170000')
-    front.addColorStop(0.82, '#f33a1a55')
-    front.addColorStop(0.88, '#ffb87ccc')
-    front.addColorStop(1, '#fa001000')
+    front.addColorStop(0, '#6f86bb00')
+    front.addColorStop(0.82, '#a9bbe355')
+    front.addColorStop(0.88, '#ffffffcc')
+    front.addColorStop(1, '#6f86bb00')
     ctx.fillStyle = front
     ctx.globalAlpha = fade
     ctx.fillRect(-radius * 1.1, -radius * 1.1, radius * 2.2, radius * 2.2)
@@ -57,7 +57,7 @@ export function discharge(
       ctx.moveTo(dx * distance, dy * distance)
       const tail = distance - (3 + (i % 14)) * fade
       ctx.lineTo(dx * tail, dy * tail)
-      ctx.strokeStyle = i % 4 ? '#ff5939' : '#ffdfad'
+      ctx.strokeStyle = i % 4 ? '#b4c6f0' : '#ffffff'
       ctx.lineWidth = 0.8 + (i % 3) * 0.5
       ctx.stroke()
     }

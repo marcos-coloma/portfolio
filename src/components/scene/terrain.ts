@@ -73,11 +73,11 @@ export function prepareTerrain(ctx: CanvasRenderingContext2D, view: View, closin
         const position = burst < 1 ? burst : 0.5 + 0.54 * Math.sin(elapsed * 1.9 + i * 0.6)
         const head = logicalX((1 - position) * w)
         const current = ctx.createLinearGradient(head - 290, 0, head + 290, 0)
-        current.addColorStop(0, '#fc190f99')
-        current.addColorStop(0.46, '#ff3926')
-        current.addColorStop(0.5, '#ffd0a1')
-        current.addColorStop(0.54, '#ff3926')
-        current.addColorStop(1, '#fc190f99')
+        current.addColorStop(0, '#8fa6d899')
+        current.addColorStop(0.46, '#c3d1f2')
+        current.addColorStop(0.5, '#ffffff')
+        current.addColorStop(0.54, '#c3d1f2')
+        current.addColorStop(1, '#8fa6d899')
         ctx.save()
         ctx.globalCompositeOperation = 'lighter'
         ctx.strokeStyle = current

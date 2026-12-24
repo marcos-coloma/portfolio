@@ -19,9 +19,9 @@
 .hero[data-charged] {
   --flash: 0;
   --tint: calc(var(--heat) * 100%);
-  --silver: color-mix(in srgb, #b9bac1, #ff5546 var(--tint));
-  --text: color-mix(in srgb, #c3c3ca, #f5c7c0 var(--tint));
-  --muted: color-mix(in srgb, #a6a6af, #e4aba7 var(--tint));
+  --silver: color-mix(in srgb, #b9bac1, #c9d6f2 var(--tint));
+  --text: color-mix(in srgb, #c3c3ca, #dfe5f2 var(--tint));
+  --muted: color-mix(in srgb, #a6a6af, #b6c0d6 var(--tint));
   background-color: var(--bg);
 }
 /* Add red light over the dark canvas masks, below all readable content. */
@@ -32,7 +32,7 @@
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: screen;
-  background: linear-gradient(rgb(calc(23 + 22 * var(--flash)) 0 0) 75%, transparent);
+background: linear-gradient(rgb(calc(12 + 24 * var(--flash)) calc(14 + 26 * var(--flash)) calc(22 + 34 * var(--flash))) 75%, transparent);
   opacity: var(--heat);
 }
 .content {
@@ -65,29 +65,29 @@
 .hero[data-charged] h1::before {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, #dedee3, #ffaf92 var(--tint)),
+    color-mix(in srgb, #dedee3, #dbe6ff var(--tint)),
     var(--silver)
   );
-  box-shadow: 3px 0 14px rgb(255 56 28 / calc(var(--heat) * 0.65));
+  box-shadow: 3px 0 14px rgb(180 202 255 / calc(var(--heat) * 0.65));
 }
 .hero[data-charged] h1 {
   --shine: 105deg;
-  text-shadow: 0.05em 0.02em 0.4em rgb(255 57 24 / calc(0.24 * var(--heat) + 0.32 * var(--flash)));
+  text-shadow: 0.05em 0.02em 0.4em rgb(180 202 255 / calc(0.24 * var(--heat) + 0.32 * var(--flash)));
 }
 .hero[data-charged] .surname {
   --metal: linear-gradient(
     155deg,
-    color-mix(in srgb, #dddde2, #ffa391 var(--tint)),
-    color-mix(in srgb, #9797a1, #ff392e var(--tint)) 84%
+    color-mix(in srgb, #dddde2, #d3defa var(--tint)),
+    color-mix(in srgb, #9797a1, #8fa3cc var(--tint)) 84%
   );
   background-image: var(--metal);
 }
 .hero[data-charged] .role {
-  color: color-mix(in srgb, #e3e3e7, #ffd6cc var(--tint));
+  color: color-mix(in srgb, #e3e3e7, #e4ebff var(--tint));
 }
 .hero[data-charged] .intro {
-  color: color-mix(in srgb, var(--white), #ffe7df var(--tint));
-  text-shadow: 2px 1px 15px rgb(255 81 52 / calc(var(--heat) * 0.36));
+  color: color-mix(in srgb, var(--white), #eef3ff var(--tint));
+  text-shadow: 2px 1px 15px rgb(180 202 255 / calc(var(--heat) * 0.36));
 }
 .hero[data-overload='collapse'] h1 {
   animation: dim 600ms ease-in both;
@@ -100,7 +100,7 @@
 .hero[data-overload='burst'] :is(.given, .surname) {
   color: transparent;
   background-image:
-    linear-gradient(var(--shine), transparent 39%, #ffac87 47%, #fff8ed 50%, transparent 61%),
+    linear-gradient(var(--shine), transparent 39%, #b8ccff 47%, #ffffff 50%, transparent 61%),
     var(--metal, linear-gradient(var(--white), var(--white)));
   background-size:
     260% 260%,
@@ -130,10 +130,10 @@
   pointer-events: none;
   padding-left: inherit;
   opacity: var(--heat, 0);
-  color: #fff2df;
+  color: #f5f8ff;
   text-shadow:
-    3px 0 #ff2f1a,
-    -2px 0 #a30428;
+    3px 0 #8facec,
+    -2px 0 #46557d;
   animation: echo 1.85s steps(1) infinite;
 }
 .intro .fragment {
@@ -214,10 +214,10 @@
 .glitch {
   position: absolute;
   inset: 0;
-  color: #fff1ea;
+  color: #f3f6ff;
   text-shadow:
-    -2px 0 #ff3227,
-    2px 0 #a72138;
+    -2px 0 #93afea,
+    2px 0 #4b5a82;
   animation: distort 800ms steps(2) both;
 }
 @keyframes distort {
@@ -242,7 +242,7 @@
   position: absolute;
   top: clamp(16px, 1.8vw, 32px);
   pointer-events: none;
-  color: #ffcec5;
+  color: #d8e1f5;
   font:
     500 clamp(11px, 0.88vw, 14px) / 1.55 Consolas,
     monospace;
@@ -251,11 +251,11 @@
 }
 .diagnostic strong {
   display: block;
-  color: #ff7164;
+  color: #a9bbe3;
   letter-spacing: 0.09em;
 }
 .hero[data-overload='recovery'] .diagnostic {
-  animation: signal-out 2s ease-in both;
+  animation: signal-out 1.5s ease-in both;
 }
 @keyframes signal-in {
   from {

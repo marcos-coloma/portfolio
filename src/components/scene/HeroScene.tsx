@@ -78,8 +78,8 @@ export function HeroScene({ onPhase }: { onPhase: (phase?: Phase) => void }) {
             discovered = true
             console.info(
               '%c[MC-01] Neural Overload%c\nCritical energy threshold exceeded.%c\nHidden interaction unlocked.',
-              'background:#350809;color:#ff7568;font:bold 14px monospace;padding:5px 9px;text-transform:uppercase',
-              'color:#ff5147;font:bold 12px monospace',
+              'background:#151a28;color:#dce5fa;font:bold 14px monospace;padding:5px 9px;text-transform:uppercase',
+              'color:#b4c6f0;font:bold 12px monospace',
               'color:#a6a6af;font:12px monospace',
             )
           }

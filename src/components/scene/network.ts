@@ -211,7 +211,7 @@ export function prepareNetwork(ctx: CanvasRenderingContext2D, { w, h, mobile }: 
       ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0)
       // Color only the painted filaments, leaving the transparent sky untouched.
       ctx.globalCompositeOperation = 'source-atop'
-      ctx.fillStyle = 'rgba(255,42,30,' + heat + ')'
+      ctx.fillStyle = 'rgba(200,216,255,' + heat + ')'
       ctx.fillRect(0, 0, w, h)
       ctx.globalCompositeOperation = 'lighter'
       for (const { point, radius, count } of nodes) {

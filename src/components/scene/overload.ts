@@ -11,8 +11,8 @@ export interface Overload {
 const capacity = 10
 const collapse = 0.6
 const burst = 0.8
-const recoveryAt = collapse + burst + 5
-const duration = recoveryAt + 2
+const recoveryAt = collapse + burst + 3.75
+const duration = recoveryAt + 1.5
 const cooldown = 10
 
 function smooth(value: number) {
