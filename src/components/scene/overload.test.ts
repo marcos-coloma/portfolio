@@ -20,13 +20,15 @@ describe('Neural Overload', () => {
   it('runs one sequence for 14 taps in four seconds and ignores retriggers until cool', () => {
     const notify = vi.fn()
     const effect = createOverload(notify)
-    for (let i = 0; i < 14; i++) effect.tap((i * 4) / 13)
-    expect(effect.sample(4.55)!.contraction).toBeGreaterThan(0.6)
-    expect(effect.sample(5)!.burst).toBeCloseTo(0.5)
-    expect(effect.sample(6)!.heat).toBe(1)
-    expect(effect.sample(10.39)!.heat).toBe(1)
-    expect(effect.sample(11.4)!.heat).toBeCloseTo(0.5)
-    expect(effect.sample(12.41)).toBeUndefined()
+    const start = 4
+    for (let i = 0; i < 14; i++) effect.tap((i * start) / 13)
+    const at = (elapsed: number) => effect.sample(start + elapsed)
+    expect(at(0.55)!.contraction).toBeGreaterThan(0.6)
+    expect(at(1)!.burst).toBeCloseTo(0.5)
+    expect(at(2)!.heat).toBe(1)
+    expect(at(5.14)!.heat).toBe(1)
+    expect(at(5.9)!.heat).toBeCloseTo(0.5)
+    expect(at(6.65)).toBeUndefined()
     for (let i = 0; i < 20; i++) effect.tap(13 + i * 0.1)
     expect(effect.sample(15)).toBeUndefined()
     expect(notify.mock.calls.flat()).toEqual([

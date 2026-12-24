@@ -24,7 +24,7 @@
   --muted: color-mix(in srgb, #a6a6af, #b6c0d6 var(--tint));
   background-color: var(--bg);
 }
-/* Add red light over the dark canvas masks, below all readable content. */
+/* Keep the supernova glow above the canvas masks and behind the text. */
 .hero[data-charged]::after {
   content: '';
   position: absolute;
@@ -32,7 +32,10 @@
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: screen;
-background: linear-gradient(rgb(calc(12 + 24 * var(--flash)) calc(14 + 26 * var(--flash)) calc(22 + 34 * var(--flash))) 75%, transparent);
+  background: linear-gradient(
+    rgb(calc(12 + 24 * var(--flash)) calc(14 + 26 * var(--flash)) calc(22 + 34 * var(--flash))) 75%,
+    transparent
+  );
   opacity: var(--heat);
 }
 .content {
