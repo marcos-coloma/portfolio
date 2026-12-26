@@ -23,12 +23,15 @@ describe('Neural Overload', () => {
     const start = 4
     for (let i = 0; i < 14; i++) effect.tap((i * start) / 13)
     const at = (elapsed: number) => effect.sample(start + elapsed)
+    expect(effect.canCharge(start)).toBe(false)
     expect(at(0.55)!.contraction).toBeGreaterThan(0.6)
     expect(at(1)!.burst).toBeCloseTo(0.5)
     expect(at(2)!.heat).toBe(1)
     expect(at(5.14)!.heat).toBe(1)
     expect(at(5.9)!.heat).toBeCloseTo(0.5)
     expect(at(6.65)).toBeUndefined()
+    expect(effect.canCharge(start + 16.64)).toBe(false)
+    expect(effect.canCharge(start + 16.65)).toBe(true)
     for (let i = 0; i < 20; i++) effect.tap(13 + i * 0.1)
     expect(effect.sample(15)).toBeUndefined()
     expect(notify.mock.calls.flat()).toEqual([

@@ -42,8 +42,11 @@ export function createOverload(onPhase: (phase: Phase | undefined) => void) {
     const gap = Math.max(0, now - lastTap)
     return Math.max(0, charge - 0.85 * gap - 3 * Math.max(0, gap - 0.5))
   }
+  function canCharge(now: number) {
+    return now >= readyAt
+  }
   function tap(now: number) {
-    if (now < readyAt) return
+    if (!canCharge(now)) return
     charge = remaining(now) + 1
     lastTap = now
     if (charge >= capacity) {
@@ -89,5 +92,5 @@ export function createOverload(onPhase: (phase: Phase | undefined) => void) {
       burst: progress,
     }
   }
-  return { tap, sample, reset }
+  return { canCharge, tap, sample, reset }
 }

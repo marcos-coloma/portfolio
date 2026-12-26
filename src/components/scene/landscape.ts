@@ -1,3 +1,4 @@
+import { radialLight } from './lights'
 import type { Point } from './motion'
 // Logical coordinates keep the horizon and mesh aligned across display densities.
 export const width = 1600
@@ -9,30 +10,48 @@ export function randomSource(seed: number) {
     return seed / 4294967296
   }
 }
-export function line(ctx: Context, points: Point[], alpha: number, weight = 1) {
+export function line(
+  ctx: Context,
+  points: Point[],
+  alpha: number,
+  weight = 1,
+  start = 0,
+  end = points.length,
+) {
   ctx.beginPath()
-  for (const [x, y] of points) ctx.lineTo(x, y)
+  const stop = Math.min(end, points.length)
+  for (let i = start; i < stop; i++) ctx.lineTo(points[i][0], points[i][1])
   ctx.lineWidth = weight
   ctx.strokeStyle = 'rgba(221,224,238,' + alpha + ')'
   ctx.stroke()
 }
+const softLight = radialLight(192, [
+  [0, '#f8f9ff'],
+  [0.21, 'rgba(226,229,250,0.32)'],
+  [0.54, 'rgba(214,217,235,0.083)'],
+  [1, 'rgba(204,208,234,0)'],
+])
 export function glow(ctx: Context, [x, y]: Point, radius: number, alpha: number) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, radius)
-  g.addColorStop(0, 'rgba(248,249,255,' + alpha + ')')
-  g.addColorStop(0.21, 'rgba(226,229,250,' + alpha * 0.32 + ')')
-  g.addColorStop(0.54, 'rgba(214,217,235,' + alpha * 0.083 + ')')
-  g.addColorStop(1, 'rgba(204,208,234,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
+  softLight(ctx, x, y, radius, alpha)
 }
-export function dot(ctx: Context, [x, y]: Point, r: number, opacity: number) {
-  ctx.fillStyle = 'rgba(249,250,255,' + opacity + ')'
+// Keep the nodes circular when the scene scales differently along each axis.
+export function dotRatio({ a, d }: DOMMatrix) {
+  return Math.sqrt(Math.abs(d / a))
+}
+export function dot(
+  ctx: Context,
+  [x, y]: Point,
+  r: number,
+  opacity: number,
+  ratio = dotRatio(ctx.getTransform()),
+) {
+  ctx.fillStyle = '#f9faff'
+  const alpha = ctx.globalAlpha
+  ctx.globalAlpha = alpha * Math.min(1, opacity)
   ctx.beginPath()
-  // Keep the nodes circular when the scene scales differently along each axis.
-  const { a, d } = ctx.getTransform()
-  const ratio = Math.sqrt(Math.abs(d / a))
   ctx.ellipse(x, y, r * ratio, r / ratio, 0, 0, Math.PI * 2)
   ctx.fill()
+  ctx.globalAlpha = alpha
 }
 export function interpolate(points: Point[], x: number, smooth: boolean) {
   let i = 1
@@ -333,7 +352,7 @@ export const desktopStrands: Point[][] = [
   ],
 ]
 // Sample a Catmull-Rom spline between adjacent nodes.
-export function sample(nodes: Point[], index: number, u: number): Point {
+export function sample(nodes: Point[], index: number, u: number, out: Point = [0, 0]): Point {
   const a = nodes[Math.max(0, index - 1)],
     b = nodes[index],
     c = nodes[index + 1],
@@ -348,5 +367,7 @@ export function sample(nodes: Point[], index: number, u: number): Point {
           u * (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k] + u * (3 * (b[k] - c[k]) + d[k] - a[k])))
     )
   }
-  return [axis(0), axis(1)]
+  out[0] = axis(0)
+  out[1] = axis(1)
+  return out
 }

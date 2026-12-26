@@ -67,7 +67,7 @@
 }
 .hero[data-charged] h1::before {
   background: linear-gradient(
-    90deg,
+    90deg in srgb,
     color-mix(in srgb, #dedee3, #dbe6ff var(--tint)),
     var(--silver)
   );
@@ -79,7 +79,7 @@
 }
 .hero[data-charged] .surname {
   --metal: linear-gradient(
-    155deg,
+    155deg in srgb,
     color-mix(in srgb, #dddde2, #d3defa var(--tint)),
     color-mix(in srgb, #9797a1, #8fa3cc var(--tint)) 84%
   );
@@ -100,14 +100,24 @@
     opacity: 0.82;
   }
 }
+/* Move the stops inside the text box. The original 260% gradient swept
+   its center from 130% to -30%, with a half-width of 11% × 2.6. */
+@property --reflection-center {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 130%;
+}
 .hero[data-overload='burst'] :is(.given, .surname) {
   color: transparent;
   background-image:
-    linear-gradient(var(--shine), transparent 39%, #b8ccff 47%, #ffffff 50%, transparent 61%),
+    linear-gradient(
+      var(--shine),
+      transparent calc(var(--reflection-center) - 28.6%),
+      #b8ccff calc(var(--reflection-center) - 7.8%),
+      #ffffff var(--reflection-center),
+      transparent calc(var(--reflection-center) + 28.6%)
+    ),
     var(--metal, linear-gradient(var(--white), var(--white)));
-  background-size:
-    260% 260%,
-    100% 100%;
   background-clip: text;
   animation: reflection 480ms 270ms ease-out both;
 }
@@ -116,14 +126,10 @@
 }
 @keyframes reflection {
   from {
-    background-position:
-      0% 0%,
-      center;
+    --reflection-center: 130%;
   }
   to {
-    background-position:
-      100% 100%,
-      center;
+    --reflection-center: -30%;
   }
 }
 .fragment {

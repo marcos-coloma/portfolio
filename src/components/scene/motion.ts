@@ -103,10 +103,12 @@ export function animate(
           const px = e.clientX - box.left,
             py = e.clientY - box.top
           if (px >= 0 && px <= box.width && py >= 0 && py <= box.height) {
-            // Some text overlaps the edge of the mesh, especially in portrait.
-            const onText = e.target instanceof Element && e.target.closest('h1 span, p span')
-            if (!onText && hero?.hitsNode(px, py, e.pointerType === 'touch'))
-              overload.tap(performance.now() / 1000)
+            // Keep the visible ripple during cooldown, but skip testing every node.
+            const now = performance.now() / 1000
+            if (overload.canCharge(now)) {
+              const onText = e.target instanceof Element && e.target.closest('h1 span, p span')
+              if (!onText && hero?.hitsNode(px, py, e.pointerType === 'touch')) overload.tap(now)
+            }
             pulse = { origin: [px, py], start: time }
           }
         }
