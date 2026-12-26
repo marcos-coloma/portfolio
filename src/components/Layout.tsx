@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
+import { usePageTransitions } from '../app/transitions'
 import { visibleSections, projectsTarget } from '../app/sections'
 import { fullName } from '../content/profile'
 import { findProject } from '../content/projects'
@@ -123,6 +124,7 @@ function LanguageSwitch() {
 
 function Header({ active, contextual = false }: { active: string; contextual?: boolean }) {
   const { t } = useCopy()
+  const animate = usePageTransitions() && !contextual
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const header = useRef<HTMLElement>(null)
@@ -149,7 +151,12 @@ function Header({ active, contextual = false }: { active: string; contextual?: b
   return (
     <header className={styles.header} data-contextual={contextual} ref={header}>
       <div className={'container ' + styles.bar}>
-        <Link to="/#inicio" className={styles.homeLink} onClick={() => setOpen(false)}>
+        <Link
+          to="/#inicio"
+          viewTransition={animate}
+          className={styles.homeLink}
+          onClick={() => setOpen(false)}
+        >
           <House size={19} />
           {t('home')}
         </Link>
@@ -171,6 +178,7 @@ function Header({ active, contextual = false }: { active: string; contextual?: b
             return (
               <Link
                 key={id}
+                viewTransition={animate}
                 to={key === 'projects' ? projectsTarget : '/#' + id}
                 onClick={() => setOpen(false)}
                 aria-current={active === id ? 'location' : undefined}

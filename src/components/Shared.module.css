@@ -116,9 +116,34 @@ a.card:is(:hover, :focus-visible) {
   transition: transform var(--feedback);
 }
 @media (prefers-reduced-motion: no-preference) {
+  a.card {
+    transition:
+      border-color var(--feedback),
+      transform var(--feedback);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.card:hover {
+      transform: translateY(-2px);
+    }
+  }
+  a.card:active {
+    transform: scale(0.994);
+    transition-duration: 100ms;
+  }
   .card:is(:hover, :focus-visible) .arrow {
     transform: translate(2px, -2px);
   }
+  /* NavLink marks only the matching card, including on history navigation. */
+  .card:global(.transitioning)[data-share='cover'] .screenshot {
+    view-transition-name: project-cover;
+  }
+  .card:global(.transitioning)[data-share='title'] .title {
+    view-transition-name: project-title;
+  }
+}
+.title {
+  display: block;
+  width: fit-content;
 }
 .card :is(h2, h3) {
   font-size: var(--type-subheading);

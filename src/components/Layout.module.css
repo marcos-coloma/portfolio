@@ -13,6 +13,11 @@
   inset-inline: 0;
   transition: opacity var(--feedback);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .header {
+    view-transition-name: site-header;
+  }
+}
 .header[data-contextual='true'] ~ main {
   --covered-top: var(--header);
 }

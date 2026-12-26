@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
 import { isVisible, featured, showAllLink, visibleSections } from '../app/sections'
-import { Metadata, Section, ProjectList } from '../components/Shared'
+import { Metadata, PageLink, Section, ProjectList } from '../components/Shared'
 import { Contact } from '../components/Contact'
 import { HeroScene } from '../components/scene/HeroScene'
 import type { Phase } from '../components/scene/overload'
@@ -142,7 +142,7 @@ function Skills() {
                     <dd>{text.replaceAll(' · ', '\u00a0· ')}</dd>
                     {example && findProject(example.slug) && (
                       <dd>
-                        <Link
+                        <PageLink
                           id={id}
                           className="inline"
                           to={'/projects/' + example.slug}
@@ -150,7 +150,7 @@ function Skills() {
                         >
                           {translate(example.label)}
                           <ArrowRight aria-hidden="true" />
-                        </Link>
+                        </PageLink>
                       </dd>
                     )}
                   </div>
@@ -178,7 +178,7 @@ export function Home() {
             title={t(showAllLink ? 'featured' : 'projects')}
             action={
               showAllLink && (
-                <Link
+                <PageLink
                   className="inline"
                   id="view-projects"
                   to="/projects"
@@ -186,7 +186,7 @@ export function Home() {
                 >
                   {t('all')}
                   <ArrowRight />
-                </Link>
+                </PageLink>
               )
             }
           >

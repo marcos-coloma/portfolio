@@ -210,7 +210,77 @@ main {
     width: 89%;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* Let the moving element clear the outgoing copy before the next page appears. */
+  ::view-transition {
+    background: var(--bg);
+  }
+  ::view-transition-old(root) {
+    animation: page-out 145ms ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 180ms 95ms ease-out both;
+  }
+  :root:has(article[data-share], a.transitioning[data-share])::view-transition-new(root) {
+    animation: page-in 220ms 115ms ease-in-out both;
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+  }
+  ::view-transition-group(site-header) {
+    z-index: 2;
+  }
+  /* On history restoration the contextual header mounts after the scroll position settles. */
+  :root:has(a.transitioning[data-share])::view-transition-old(site-header):only-child {
+    animation: none;
+  }
+  ::view-transition-group(project-cover),
+  ::view-transition-group(project-title) {
+    z-index: 1;
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 0.7, 0.32, 1);
+  }
+  ::view-transition-old(project-cover),
+  ::view-transition-new(project-cover),
+  ::view-transition-old(project-title),
+  ::view-transition-new(project-title) {
+    height: 100%;
+    object-fit: contain;
+  }
+  /* Prefer the full-resolution detail over a stretched thumbnail in both directions. */
+  ::view-transition-old(project-cover),
+  ::view-transition-old(project-title) {
+    animation: page-out 70ms var(--swap-delay, 0ms) ease-out both;
+  }
+  ::view-transition-new(project-cover),
+  ::view-transition-new(project-title) {
+    animation: page-in 70ms var(--swap-delay, 0ms) ease-out both;
+  }
+  :root:has(a.transitioning[data-share]) {
+    --swap-delay: 310ms;
+  }
+  ::view-transition-new(project-cover):only-child,
+  ::view-transition-new(project-title):only-child {
+    animation: page-in 180ms 170ms ease-out both;
+  }
+  ::view-transition-old(project-title),
+  ::view-transition-new(project-title) {
+    object-position: left center;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

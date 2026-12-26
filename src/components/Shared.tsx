@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, NavLink, useLocation, type LinkProps } from 'react-router'
 import {
   ArrowUpRight,
   Database,
@@ -10,6 +10,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useCopy } from '../app/i18n'
+import { sharedElement, usePageTransitions } from '../app/transitions'
 import { fullName, profile } from '../content/profile'
 import type { Project } from '../content/types'
 import { Ambient } from './scene/Ambient'
@@ -70,6 +71,10 @@ export function Section({
     </section>
   )
 }
+export function PageLink(props: LinkProps) {
+  return <Link {...props} viewTransition={usePageTransitions()} />
+}
+
 export function Tags({ items }: { items: string[] }) {
   return (
     <ul className={styles.tags}>
@@ -91,6 +96,8 @@ export function ProjectList({
   const { t, translate } = useCopy()
   const location = useLocation()
   const featured = variant === 'featured'
+  const origin = featured ? 'home' : 'catalog'
+  const animate = usePageTransitions()
   const Heading = featured ? 'h3' : 'h2'
   const className = featured ? styles.card + ' ' + styles.featured : styles.card
   return (
@@ -125,7 +132,7 @@ export function ProjectList({
                 {t(project.collaborative ? 'collaborative' : 'academic')}
               </span>
               <Heading>
-                {translate(project.title)}
+                <span className={styles.title}>{translate(project.title)}</span>
                 {featured && !upcoming && (
                   <ArrowUpRight className={styles.arrow} aria-hidden="true" />
                 )}
@@ -148,19 +155,21 @@ export function ProjectList({
             {content}
           </article>
         ) : (
-          <Link
+          <NavLink
             className={className}
+            viewTransition={animate}
+            data-share={sharedElement(project, origin)}
             key={project.slug}
             id={id}
             to={'/projects/' + project.slug}
             state={{
               sourceKey: location.key,
               focusId: id,
-              projectList: featured ? 'home' : 'catalog',
+              projectList: origin,
             }}
           >
             {content}
-          </Link>
+          </NavLink>
         )
       })}
     </div>

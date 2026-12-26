@@ -21,6 +21,18 @@
 .category + h1 {
   margin-block: 0.75rem var(--gap-heading);
 }
+.title {
+  display: block;
+  width: fit-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detail[data-share='cover'] .preview {
+    view-transition-name: project-cover;
+  }
+  .detail[data-share='title'] .title {
+    view-transition-name: project-title;
+  }
+}
 .page p,
 .stack dd,
 .features {

@@ -1,7 +1,8 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram'
-import { Metadata, ProjectList, Tags } from '../components/Shared'
+import { Metadata, PageLink, ProjectList, Tags } from '../components/Shared'
+import { sharedElement } from '../app/transitions'
 import type { Project } from '../content/types'
 import { useCopy } from '../app/i18n'
 import { projectsTarget, published } from '../app/sections'
@@ -31,7 +32,7 @@ function ProjectReturn() {
   const navigate = useNavigate()
   const origin = projectOrigins.get(state?.projectList)
   return (
-    <Link
+    <PageLink
       className="inline"
       to={origin?.to ?? '/projects'}
       onClick={(event) => {
@@ -51,7 +52,7 @@ function ProjectReturn() {
     >
       <ArrowLeft />
       {t(origin?.label ?? 'seeCatalog')}
-    </Link>
+    </PageLink>
   )
 }
 function DetailNavigation({ slug }: { slug: string }) {
@@ -66,7 +67,7 @@ function DetailNavigation({ slug }: { slug: string }) {
     <div className={styles.navigation}>
       <ProjectReturn />
       {next && (
-        <Link
+        <PageLink
           id="next-project"
           className={styles.next}
           to={'/projects/' + next.slug}
@@ -75,18 +76,23 @@ function DetailNavigation({ slug }: { slug: string }) {
           <span>{t('nextProject')}</span>
           {translate(next.title)}
           <ArrowRight />
-        </Link>
+        </PageLink>
       )}
     </div>
   )
 }
 export function Detail() {
   const { t, translate } = useCopy()
+  const { state } = useLocation()
   const project = findProject(useParams().slug)
   if (!project || project.details === 'upcoming') return <NotFound />
   const { repository, demo } = project.links
+  const fromCard = state?.focusId === 'project-' + project.slug && !state.listDistance
   return (
-    <article className={'container ' + styles.page + ' ' + styles.detail}>
+    <article
+      className={'container ' + styles.page + ' ' + styles.detail}
+      data-share={fromCard ? sharedElement(project, state.projectList) : undefined}
+    >
       <Metadata title={translate(project.title)} description={translate(project.summary)} />
       <div className={styles.actions}>
         <ProjectReturn />
@@ -107,7 +113,9 @@ export function Detail() {
         {project.collaborative && t('collaborative') + ' · '}
         {translate(project.category)}
       </div>
-      <h1>{translate(project.title)}</h1>
+      <h1>
+        <span className={styles.title}>{translate(project.title)}</span>
+      </h1>
       {project.details === 'preview' ? (
         <>
           <p className={styles.summary}>{translate(project.summary)}</p>
@@ -196,10 +204,10 @@ export function NotFound() {
       <div className={styles.category}>404</div>
       <h1>{t('notFound')}</h1>
       <p className={styles.summary}>{t('missing')}</p>
-      <Link to="/" className="button">
+      <PageLink to="/" className="button">
         <ArrowLeft />
         {t('back')}
-      </Link>
+      </PageLink>
     </div>
   )
 }
